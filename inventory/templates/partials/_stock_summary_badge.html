@@ -1,0 +1,21 @@
+{% comment %}
+  Partial: _stock_summary_badge.html
+  Rendered by the {% stock_summary_badge %} custom inclusion tag.
+  Context variables injected by inventory_tags.stock_summary_badge():
+    - in_stock      (int)
+    - out_of_stock  (int)
+    - total         (int)
+{% endcomment %}
+<div class="d-flex gap-2 flex-wrap align-items-center">
+  <span class="badge rounded-pill" style="background:#22c55e;font-size:0.78rem;padding:6px 12px;">
+    <i class="bi bi-check-circle-fill me-1"></i>{{ in_stock }} In Stock
+  </span>
+  {% if out_of_stock > 0 %}
+  <span class="badge rounded-pill" style="background:#ef4444;font-size:0.78rem;padding:6px 12px;">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ out_of_stock }} Out of Stock
+  </span>
+  {% endif %}
+  <span class="badge rounded-pill" style="background:#6366f1;font-size:0.78rem;padding:6px 12px;">
+    <i class="bi bi-boxes me-1"></i>{{ total }} Total
+  </span>
+</div>

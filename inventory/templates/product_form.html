@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load static %}
+{% load inventory_tags %}
+
+{% block title %}{{ title }} — StockEase CRUD{% endblock %}
+{% block nav_products %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-container {
+    max-width: 860px;
+    margin: 1.5rem auto 3rem;
+  }
+  .crud-card {
+    background: #111629;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 35px rgba(124, 92, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .crud-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7c5cff, #38bdf8, #a78bfa);
+  }
+  .orm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 9999px;
+    color: #38bdf8;
+    font-size: 0.76rem;
+    font-weight: 700;
+    font-family: monospace;
+    letter-spacing: 0.04em;
+  }
+  .input-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .input-icon-wrapper {
+    position: relative;
+  }
+  .input-icon-wrapper i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .input-icon-wrapper input,
+  .input-icon-wrapper select {
+    padding-left: 42px !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container form-container">
+  
+  <!-- Breadcrumb -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <a href="{% url 'product_list' %}" class="text-muted-custom text-decoration-none d-inline-flex align-items-center gap-1" style="font-size: 0.88rem;">
+      <i class="bi bi-arrow-left"></i> Back to Products
+    </a>
+  </div>
+
+  <div class="crud-card">
+    
+    <!-- Header -->
+    <div class="d-flex align-items-start justify-content-between mb-4">
+      <div>
+        <div class="section-tag mb-1">
+          <i class="bi bi-box-seam"></i> PRODUCT REPOSITORY
+        </div>
+        <h2 class="fw-bold text-white mb-1" style="font-size: 1.85rem;">
+          {{ title }}
+        </h2>
+        <p class="text-muted-custom mb-0" style="font-size: 0.92rem;">
+          {% if is_edit %}
+            Modify product specifications, pricing, and stock levels with instant database updates.
+          {% else %}
+            Fill in the details below to register a new product into the inventory system.
+          {% endif %}
+        </p>
+      </div>
+      <div class="brand-icon-box" style="width: 48px; height: 48px; font-size: 1.3rem;">
+        {% if is_edit %}
+          <i class="bi bi-pencil-square"></i>
+        {% else %}
+          <i class="bi bi-plus-circle-fill"></i>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger py-2 px-3 mb-3" style="font-size: 0.88rem; border-radius: 10px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5;">
+        {% for error in form.non_field_errors %}
+          <div><i class="bi bi-exclamation-circle me-1"></i> {{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="row g-3">
+        
+        <!-- Product ID / SKU -->
+        <div class="col-md-6">
+          <label class="input-label">
+            <i class="bi bi-upc-scan text-primary-light"></i> Product ID (SKU) <span class="text-danger">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-barcode"></i>
+            {{ form.product_id }}
+          </div>
+          {% if form.product_id.errors %}
+            <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ form.product_id.errors.0 }}</div>
+          {% else %}
+            <div class="text-muted-custom mt-1" style="font-size: 0.76rem;">Unique identifier (e.g. ELEC-001, STAT-102).</div>
+          {% endif %}
+        </div>
+
+        <!-- Product Name -->
+        <div class="col-md-6">
+          <label class="input-label">
+            <i class="bi bi-tag text-primary-light"></i> Product Name <span class="text-danger">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-box"></i>
+            {{ form.product_name }}
+          </div>
+          {% if form.product_name.errors %}
+            <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ form.product_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Category -->
+        <div class="col-md-6">
+          <label class="input-label">
+            <i class="bi bi-grid text-primary-light"></i> Category <span class="text-danger">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-collection"></i>
+            {{ form.category }}
+          </div>
+          {% if form.category.errors %}
+            <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ form.category.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Quantity -->
+        <div class="col-md-6">
+          <label class="input-label">
+            <i class="bi bi-stack text-primary-light"></i> Stock Quantity <span class="text-danger">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-123"></i>
+            {{ form.quantity }}
+          </div>
+          {% if form.quantity.errors %}
+            <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ form.quantity.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Price -->
+        <div class="col-md-6">
+          <label class="input-label">
+            <i class="bi bi-currency-rupee text-primary-light"></i> Unit Price (₹) <span class="text-danger">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-cash"></i>
+            {{ form.price }}
+          </div>
+          {% if form.price.errors %}
+            <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ form.price.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Supplier Email -->
+        <div class="col-md-6">
+          <label class="input-label">
+            <i class="bi bi-envelope text-primary-light"></i> Supplier Email <span class="text-danger">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-envelope-at"></i>
+            {{ form.supplier_email }}
+          </div>
+          {% if form.supplier_email.errors %}
+            <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ form.supplier_email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Contact Number -->
+        <div class="col-md-12">
+          <label class="input-label">
+            <i class="bi bi-telephone text-primary-light"></i> Contact Number (10 Digits) <span class="text-danger">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-phone"></i>
+            {{ form.contact_number }}
+          </div>
+          {% if form.contact_number.errors %}
+            <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ form.contact_number.errors.0 }}</div>
+          {% else %}
+            <div class="text-muted-custom mt-1" style="font-size: 0.76rem;">Must be exactly 10 digits without spaces or dashes.</div>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+        <a href="{% url 'product_list' %}" class="btn btn-outline-light px-4 py-2" style="border-radius: 10px; border-color: rgba(255,255,255,0.15); font-weight: 600;">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary-custom px-4 py-2" style="font-size: 0.95rem;">
+          <i class="bi bi-check-circle-fill"></i> {{ action_verb }}
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+{% endblock %}

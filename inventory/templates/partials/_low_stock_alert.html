@@ -1,0 +1,25 @@
+{% comment %}
+  Partial: _low_stock_alert.html
+  Rendered by the {% low_stock_alert %} custom inclusion tag.
+  Context variables injected by inventory_tags.low_stock_alert():
+    - low_stock_products  (QuerySet)
+    - threshold           (int)
+{% endcomment %}
+{% if low_stock_products %}
+<div class="alert mb-3" style="background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.35);border-radius:10px;">
+  <div class="d-flex align-items-center mb-2">
+    <i class="bi bi-exclamation-triangle-fill me-2" style="color:#eab308;font-size:1.1rem;"></i>
+    <strong style="color:#eab308;">Low Stock Alert</strong>
+    <span class="ms-2" style="color:#94a3b8;font-size:0.83rem;">— {{ low_stock_products|length }} product(s) below {{ threshold }} units</span>
+  </div>
+  <ul class="list-unstyled mb-0">
+    {% for p in low_stock_products %}
+    <li style="color:#e2e8f0;font-size:0.85rem;padding:2px 0;">
+      <i class="bi bi-dash-circle-fill me-1" style="color:#f97316;"></i>
+      <strong>{{ p.product_name }}</strong> — only <strong>{{ p.quantity }}</strong> unit{{ p.quantity|pluralize }} left
+      <span class="ms-2" style="color:#94a3b8;">({{ p.get_category_display }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

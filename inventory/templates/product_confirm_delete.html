@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete {{ product.product_name }} — StockEase CRUD{% endblock %}
+{% block nav_products %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .delete-wrapper {
+    max-width: 640px;
+    margin: 2.5rem auto 4rem;
+  }
+  .delete-card {
+    background: #111629;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 35px rgba(239, 68, 68, 0.15);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .delete-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ef4444, #f97316);
+  }
+  .warning-icon-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+    font-size: 2rem;
+    margin-bottom: 1.25rem;
+  }
+  .item-summary-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: left;
+    margin: 1.5rem 0;
+  }
+  .orm-code-box {
+    background: #080b16;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-family: monospace;
+    font-size: 0.82rem;
+    color: #f87171;
+    text-align: left;
+    margin-top: 1rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container delete-wrapper">
+  
+  <div class="delete-card">
+    
+    <div class="warning-icon-box">
+      <i class="bi bi-trash3-fill"></i>
+    </div>
+
+    <div class="section-tag mb-2" style="background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5;">
+      <i class="bi bi-exclamation-octagon-fill"></i> EXPERIMENT 5 — DELETE OPERATION
+    </div>
+
+    <h2 class="fw-bold text-white mb-2" style="font-size: 1.85rem;">
+      Confirm Product Deletion
+    </h2>
+
+    <p class="text-muted-custom mb-0" style="font-size: 0.95rem;">
+      Are you sure you want to permanently delete this product? This action cannot be undone.
+    </p>
+
+    <!-- Product Details Box -->
+    <div class="item-summary-box">
+      <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
+        <span class="text-muted-custom" style="font-size: 0.82rem;">PRODUCT NAME</span>
+        <span class="fw-bold text-white">{{ product.product_name }}</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
+        <span class="text-muted-custom" style="font-size: 0.82rem;">PRODUCT ID (SKU)</span>
+        <code style="color: #a78bfa; font-weight: 600;">{{ product.product_id }}</code>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
+        <span class="text-muted-custom" style="font-size: 0.82rem;">CATEGORY</span>
+        <span class="badge" style="background: rgba(124, 92, 255, 0.2); color: #c4b5fd;">{{ product.get_category_display }}</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="text-muted-custom" style="font-size: 0.82rem;">CURRENT STOCK / PRICE</span>
+        <span class="text-white fw-bold">{{ product.quantity }} units @ ₹{{ product.price }}</span>
+      </div>
+    </div>
+
+    <!-- Confirmation Form -->
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+      <div class="d-flex gap-2 justify-content-center">
+        <a href="{% url 'product_list' %}" class="btn btn-outline-light px-4 py-2" style="border-radius: 10px; font-weight: 600; border-color: rgba(255,255,255,0.2);">
+          <i class="bi bi-x-lg me-1"></i> Cancel
+        </a>
+        <button type="submit" class="btn btn-danger px-4 py-2" style="border-radius: 10px; font-weight: 600; background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); border: none;">
+          <i class="bi bi-trash3-fill me-1"></i> Yes, Delete Record
+        </button>
+      </div>
+    </form>
+
+  </div>
+
+</div>
+{% endblock %}

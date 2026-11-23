@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load static %}
+{% load inventory_tags %}
+
+{% block title %}{{ product.product_name }} — StockEase Details{% endblock %}
+{% block nav_products %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-wrapper {
+    max-width: 860px;
+    margin: 1.5rem auto 3rem;
+  }
+  .detail-card {
+    background: #111629;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 35px rgba(124, 92, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .detail-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7c5cff, #38bdf8, #a78bfa);
+  }
+  .stat-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.25rem;
+    height: 100%;
+    transition: var(--transition);
+  }
+  .stat-box:hover {
+    border-color: rgba(124, 92, 255, 0.3);
+    background: rgba(124, 92, 255, 0.05);
+    transform: translateY(-2px);
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .stat-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .orm-code-box {
+    background: #080b16;
+    border: 1px solid rgba(124, 92, 255, 0.25);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 0.85rem;
+    color: #38bdf8;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container detail-wrapper">
+
+  <!-- Breadcrumb -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <a href="{% url 'product_list' %}" class="text-muted-custom text-decoration-none d-inline-flex align-items-center gap-1" style="font-size: 0.88rem;">
+      <i class="bi bi-arrow-left"></i> Back to Product Catalog
+    </a>
+  </div>
+
+  <div class="detail-card">
+    
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="category-tag">{{ product.get_category_display }}</span>
+          <span class="badge" style="background: rgba(167, 139, 250, 0.15); color: #a78bfa; font-family: monospace; font-size: 0.82rem; padding: 4px 10px; border-radius: 6px;">
+            SKU: {{ product.product_id }}
+          </span>
+        </div>
+        <h1 class="fw-bold text-white mb-1" style="font-size: 2.1rem;">
+          {{ product.product_name }}
+        </h1>
+        <div class="text-muted-custom" style="font-size: 0.88rem;">
+          Database Record Primary Key (ID): <span class="text-light fw-bold">#{{ product.id }}</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'product_update' product.id %}" class="btn btn-outline-light px-3 py-2" style="border-radius: 10px; border-color: rgba(255,255,255,0.18); font-weight: 600;">
+          <i class="bi bi-pencil-square text-warning me-1"></i> Edit Record
+        </a>
+        <a href="{% url 'product_delete' product.id %}" class="btn btn-outline-danger px-3 py-2" style="border-radius: 10px; border-color: rgba(239,68,68,0.3); font-weight: 600;">
+          <i class="bi bi-trash3-fill me-1"></i> Delete
+        </a>
+      </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Unit Price</div>
+          <div class="stat-value text-gradient">₹{{ product.price }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Quantity in Stock</div>
+          <div class="stat-value {% if product.quantity == 0 %}text-danger{% else %}text-white{% endif %}">
+            {{ product.quantity }} <span style="font-size: 0.85rem; color: #94a3b8;">units</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Stock Status</div>
+          <div class="mt-1">
+            {% if product.quantity > 10 %}
+              <span class="status-badge status-badge-instock"><i class="bi bi-check-circle-fill"></i> In Stock</span>
+            {% elif product.quantity > 0 %}
+              <span class="status-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 4px 10px; border-radius: 9999px; font-size: 0.76rem; font-weight: 700;">
+                <i class="bi bi-lightning-charge-fill"></i> Low Stock
+              </span>
+            {% else %}
+              <span class="status-badge status-badge-outofstock"><i class="bi bi-exclamation-triangle-fill"></i> Out of Stock</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Total Stock Value</div>
+          <div class="stat-value" style="color: #38bdf8;">
+            {{ total_stock_value|rupees }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supplier & Vendor Info -->
+    <div class="mb-4 p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px;">
+      <h6 class="text-uppercase fw-bold text-muted-custom mb-3" style="font-size: 0.78rem; letter-spacing: 0.08em;">
+        <i class="bi bi-person-badge text-primary-light me-1"></i> Supplier &amp; Procurement Details
+      </h6>
+      <div class="row g-3">
+        <div class="col-md-6 d-flex align-items-center gap-3">
+          <div class="contact-icon-box" style="width: 42px; height: 42px; font-size: 1.1rem;">
+            <i class="bi bi-envelope-fill"></i>
+          </div>
+          <div>
+            <div class="text-muted-custom" style="font-size: 0.78rem;">Official Email</div>
+            <a href="mailto:{{ product.supplier_email }}" class="text-white text-decoration-none fw-semibold" style="font-size: 0.95rem;">
+              {{ product.supplier_email }}
+            </a>
+          </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center gap-3">
+          <div class="contact-icon-box" style="width: 42px; height: 42px; font-size: 1.1rem;">
+            <i class="bi bi-telephone-fill"></i>
+          </div>
+          <div>
+            <div class="text-muted-custom" style="font-size: 0.78rem;">Contact Number</div>
+            <a href="tel:{{ product.contact_number }}" class="text-white text-decoration-none fw-semibold" style="font-size: 0.95rem;">
+              +91 {{ product.contact_number }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

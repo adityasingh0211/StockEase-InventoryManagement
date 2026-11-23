@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+{% load inventory_tags %}
+
+{% block title %}Git Version Control &amp; Final Project — StockEase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+      <span class="section-tag mb-0">
+        <i class="bi bi-git"></i> LAB EXPERIMENT 10
+      </span>
+      <span class="badge" style="background: rgba(124, 92, 255, 0.15); border: 1px solid rgba(124, 92, 255, 0.3); color: #c4b5fd; font-size: 0.75rem; padding: 0.35rem 0.75rem; border-radius: 9999px;">
+        <i class="bi bi-check2-all me-1"></i> Final Project Complete
+      </span>
+    </div>
+    <h1 class="fw-bold text-white mb-2" style="font-size: 2.3rem;">
+      Full-Stack Project with <span class="text-gradient">GIT Version Control</span>
+    </h1>
+    <p class="text-muted-custom mx-auto mb-0" style="max-width: 720px; font-size: 1.05rem;">
+      Domain: <strong>StockEase — Smart Inventory Management System</strong>. End-to-end CRUD web application managed under Git version control with structured feature branches and merge workflows.
+    </p>
+  </div>
+
+  <!-- Git Repository Overview Cards -->
+  <div class="row g-3 mb-5">
+    <div class="col-md-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">VCS REPO</span>
+          <i class="bi bi-git fs-4 text-warning"></i>
+        </div>
+        <h4 class="fw-bold text-white mb-1">Git 2.x</h4>
+        <p class="text-muted-custom mb-0" style="font-size: 0.82rem;">Branch-based version control</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">ACTIVE BRANCH</span>
+          <i class="bi bi-diagram-3-fill fs-4 text-info"></i>
+        </div>
+        <h4 class="fw-bold text-white mb-1"><code>main</code></h4>
+        <p class="text-muted-custom mb-0" style="font-size: 0.82rem;">Merged with <code>develop</code></p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">CRUD MODULES</span>
+          <i class="bi bi-layers-fill fs-4 text-success"></i>
+        </div>
+        <h4 class="fw-bold text-white mb-1">8 Modules</h4>
+        <p class="text-muted-custom mb-0" style="font-size: 0.82rem;">Full-stack inventory lifecycle</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="badge" style="background: rgba(124, 92, 255, 0.15); color: #a78bfa;">COMMITS</span>
+          <i class="bi bi-clock-history fs-4 text-primary-light"></i>
+        </div>
+        <h4 class="fw-bold text-white mb-1">10 Commits</h4>
+        <p class="text-muted-custom mb-0" style="font-size: 0.82rem;">Atomic incremental progress</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Git Branching & Merging Workflow Section -->
+  <div class="feature-card p-4 mb-5" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+    <h4 class="fw-bold text-white mb-3" style="font-size: 1.15rem;">
+      <i class="bi bi-diagram-2-fill text-gradient me-2"></i> Branching Strategy (Main &amp; Sub-branch Model)
+    </h4>
+    <div class="p-3 mb-4" style="background: #080b16; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px;">
+      <pre style="color: #cbd5e1; font-family: monospace; font-size: 0.85rem; margin-bottom: 0; line-height: 1.6;">
+*   <span style="color: #34d399;">(HEAD -> main)</span> Merge branch 'develop' into main: Full-stack CRUD with deployment
+|\  
+| * <span style="color: #38bdf8;">(develop)</span> feat: Production deployment config with Gunicorn & WhiteNoise (Exp 9)
+| * feat: Database record pagination using Django Paginator (Exp 8)
+| * feat: Profile image upload with Pillow resizing and multi-tier validation (Exp 7)
+| * feat: User authentication system with signup, login & session management (Exp 6)
+| * feat: Inventory CRUD operations using Django ORM and ModelForms (Exp 5)
+| * feat: Dynamic template tags, filters & inheritance layout (Exp 4)
+| * feat: Initial Django MVT project setup, models, and admin registration (Exp 3)
+|/  
+* Initial commit: StockEase core scaffolding (.gitignore, README, requirements.txt)
+      </pre>
+    </div>
+
+    <!-- Terminal Command Reference Table -->
+    <div class="table-responsive">
+      <table class="table custom-table mb-0">
+        <thead>
+          <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+            <th style="padding: 0.8rem 1rem;">Git Lifecycle Stage</th>
+            <th style="padding: 0.8rem 1rem;">Terminal Command Executed</th>
+            <th style="padding: 0.8rem 1rem;">Result &amp; Architecture Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Repository Init</strong></td>
+            <td style="padding: 0.8rem 1rem;"><code>git init -b main</code></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Initializes Git tracking with default production branch <code>main</code></td>
+          </tr>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Sub-branch Creation</strong></td>
+            <td style="padding: 0.8rem 1rem;"><code>git checkout -b develop</code></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Creates isolated feature/integration sub-branch for full-stack features</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Atomic Commits</strong></td>
+            <td style="padding: 0.8rem 1rem;"><code>git commit -m "feat: CRUD inventory system"</code></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Captures discrete milestones across Experiments 3 to 9</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Sub-branch Merge</strong></td>
+            <td style="padding: 0.8rem 1rem;"><code>git checkout main &amp;&amp; git merge --no-ff develop</code></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Merges all feature changes into <code>main</code> preserving history</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

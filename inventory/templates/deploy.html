@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+{% load inventory_tags %}
+
+{% block title %}Production Deployment Hub — StockEase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+      <span class="section-tag mb-0">
+        <i class="bi bi-cloud-arrow-up-fill"></i> LAB EXPERIMENT 9
+      </span>
+      <span class="badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; font-size: 0.75rem; padding: 0.35rem 0.75rem; border-radius: 9999px;">
+        <i class="bi bi-check-circle-fill me-1"></i> Production Ready
+      </span>
+    </div>
+    <h1 class="fw-bold text-white mb-2" style="font-size: 2.3rem;">
+      Django Application <span class="text-gradient">Deployment Hub</span>
+    </h1>
+    <p class="text-muted-custom mx-auto mb-0" style="max-width: 700px; font-size: 1.05rem;">
+      Domain: <strong>StockEase — Smart Inventory Management System</strong>. Production WSGI architecture, WhiteNoise asset compression, and multi-cloud infrastructure.
+    </p>
+  </div>
+
+  <!-- 4 Production Readiness Cards -->
+  <div class="row g-3 mb-5">
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(124, 92, 255, 0.25); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="badge" style="background: rgba(124, 92, 255, 0.15); color: #a78bfa; font-weight: 700;">WSGI ENGINE</span>
+          <i class="bi bi-cpu-fill text-primary-light fs-4"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-1">Gunicorn 27.0.1</h5>
+        <p class="text-muted-custom mb-3" style="font-size: 0.85rem;">
+          High-performance pre-fork worker model using <code>gthread</code> with multi-threading support.
+        </p>
+        <span class="badge bg-success" style="font-size: 0.75rem;"><i class="bi bi-check-lg me-1"></i>WSGI Active</span>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700;">STATIC FILES</span>
+          <i class="bi bi-file-earmark-zip-fill text-info fs-4"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-1">WhiteNoise 6.12</h5>
+        <p class="text-muted-custom mb-3" style="font-size: 0.85rem;">
+          Brotli/Gzip compression with manifest MD5 content hashing for persistent browser caching.
+        </p>
+        <span class="badge bg-info" style="font-size: 0.75rem;"><i class="bi bi-check-lg me-1"></i>132 Files Hashed</span>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; font-weight: 700;">CONTAINER</span>
+          <i class="bi bi-box-seam-fill text-warning fs-4"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-1">Docker &amp; Compose</h5>
+        <p class="text-muted-custom mb-3" style="font-size: 0.85rem;">
+          Multi-stage Debian-slim containerization with isolated volumes for SQLite and media storage.
+        </p>
+        <span class="badge bg-warning text-dark" style="font-size: 0.75rem;"><i class="bi bi-check-lg me-1"></i>Dockerfile Ready</span>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 16px;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 700;">SECURITY</span>
+          <i class="bi bi-shield-lock-fill text-success fs-4"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-1">SSL &amp; Headers</h5>
+        <p class="text-muted-custom mb-3" style="font-size: 0.85rem;">
+          Enforces X-Frame-Options: DENY, Content-Type NoSniff, and secure cookie isolation.
+        </p>
+        <span class="badge bg-success" style="font-size: 0.75rem;"><i class="bi bi-check-lg me-1"></i>Hardened</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-Flight Production Checklist -->
+  <div class="feature-card p-4 mb-5" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold text-white mb-0" style="font-size: 1.15rem;">
+        <i class="bi bi-clipboard2-check-fill text-gradient me-2"></i> Django Production Pre-Flight Checklist
+      </h4>
+      <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">All Checks Passed</span>
+    </div>
+    
+    <div class="table-responsive">
+      <table class="table custom-table mb-0">
+        <thead>
+          <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+            <th style="padding: 0.8rem 1rem;">Verification Item</th>
+            <th style="padding: 0.8rem 1rem;">Production Standard</th>
+            <th style="padding: 0.8rem 1rem;">StockEase Configuration</th>
+            <th class="text-end pe-3" style="padding: 0.8rem 1rem;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">WSGI Application Server</strong></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Standalone production WSGI (Gunicorn / uWSGI)</td>
+            <td style="padding: 0.8rem 1rem;"><code style="color: #a78bfa;">stockease.wsgi:application</code> via Gunicorn</td>
+            <td class="text-end pe-3" style="padding: 0.8rem 1rem;"><span class="badge bg-success">PASS</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Static Asset Delivery</strong></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Dedicated static server or WhiteNoise middleware</td>
+            <td style="padding: 0.8rem 1rem;"><code style="color: #38bdf8;">whitenoise.middleware.WhiteNoiseMiddleware</code></td>
+            <td class="text-end pe-3" style="padding: 0.8rem 1rem;"><span class="badge bg-success">PASS</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Secret Key Security</strong></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Extracted into runtime environment variables</td>
+            <td style="padding: 0.8rem 1rem;"><code style="color: #fbbf24;">os.environ.get('DJANGO_SECRET_KEY')</code></td>
+            <td class="text-end pe-3" style="padding: 0.8rem 1rem;"><span class="badge bg-success">PASS</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Security Headers &amp; Clickjacking</strong></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">X-Frame-Options: DENY, NoSniff, XSS protection</td>
+            <td style="padding: 0.8rem 1rem;"><code style="color: #34d399;">X_FRAME_OPTIONS = 'DENY'</code> active</td>
+            <td class="text-end pe-3" style="padding: 0.8rem 1rem;"><span class="badge bg-success">PASS</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 0.8rem 1rem;"><strong class="text-white">Database Integrity</strong></td>
+            <td style="padding: 0.8rem 1rem;" class="text-muted-custom">Relational database with applied migrations</td>
+            <td style="padding: 0.8rem 1rem;"><code style="color: #a78bfa;">SQLite 3 (db.sqlite3)</code> with {{ info.total_products }} live products</td>
+            <td class="text-end pe-3" style="padding: 0.8rem 1rem;"><span class="badge bg-success">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Multi-Cloud Configuration Artifacts -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+        <h5 class="fw-bold text-white mb-3">
+          <i class="bi bi-file-code-fill text-primary me-2"></i> Cloud PaaS Blueprint (render.yaml / Procfile)
+        </h5>
+        <p class="text-muted-custom mb-3" style="font-size: 0.86rem;">
+          Infrastructure-as-Code file used for one-click deployment on Render, Railway, or Heroku:
+        </p>
+        <pre style="background: #080b16; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1rem; color: #cbd5e1; font-size: 0.82rem; font-family: monospace;">
+# Procfile
+web: gunicorn stockease.wsgi:application --config gunicorn.conf.py
+
+# render.yaml
+services:
+  - type: web
+    name: stockease-inventory
+    env: python
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate"
+    startCommand: "gunicorn stockease.wsgi:application --config gunicorn.conf.py"
+    plan: free
+        </pre>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="feature-card p-4 h-100" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+        <h5 class="fw-bold text-white mb-3">
+          <i class="bi bi-box-fill text-warning me-2"></i> Containerized Deployment (Dockerfile)
+        </h5>
+        <p class="text-muted-custom mb-3" style="font-size: 0.86rem;">
+          OCI-compliant container image specification for AWS ECS, Google Cloud Run, or Docker:
+        </p>
+        <pre style="background: #080b16; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1rem; color: #cbd5e1; font-size: 0.82rem; font-family: monospace;">
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt /app/
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . /app/
+RUN python manage.py collectstatic --noinput
+EXPOSE 8000
+CMD ["gunicorn", "stockease.wsgi:application", "--config", "gunicorn.conf.py"]
+        </pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

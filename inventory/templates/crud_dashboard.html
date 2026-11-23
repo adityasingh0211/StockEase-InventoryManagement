@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% load static %}
+{% load inventory_tags %}
+
+{% block title %}Inventory CRUD Operations — StockEase{% endblock %}
+{% block nav_crud %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .crud-page-header {
+    margin-top: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .crud-stat-card {
+    background: #111629;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.5rem;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .crud-stat-card:hover {
+    border-color: rgba(124, 92, 255, 0.35);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+  .crud-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  .card-create::before { background: linear-gradient(90deg, #10b981, #059669); }
+  .card-read::before { background: linear-gradient(90deg, #38bdf8, #0284c7); }
+  .card-update::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .card-delete::before { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+  .action-btn-sm {
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    text-decoration: none;
+    transition: var(--transition);
+  }
+
+  /* Force table to remain dark regardless of browser or Bootstrap overrides */
+  .custom-table {
+    --bs-table-bg: #111629 !important;
+    --bs-table-accent-bg: transparent !important;
+    --bs-table-striped-bg: transparent !important;
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.035) !important;
+    background-color: #111629 !important;
+    color: #f8fafc !important;
+  }
+  .custom-table th,
+  .custom-table td {
+    background-color: #111629 !important;
+    color: #f8fafc !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+
+  <!-- Header -->
+  <div class="crud-page-header text-center">
+    <div class="section-tag mb-2">
+      <i class="bi bi-cpu-fill"></i> SMART INVENTORY SYSTEM
+    </div>
+    <h1 class="fw-bold text-white mb-2" style="font-size: 2.3rem;">
+      Inventory <span class="text-gradient">CRUD Operations Dashboard</span>
+    </h1>
+    <p class="text-muted-custom mx-auto mb-0" style="max-width: 680px; font-size: 1.02rem;">
+      Manage product records with real-time database persistence, search filtering, and instant record editing.
+    </p>
+  </div>
+
+  <!-- 4 Feature Cards Grid (Clean descriptions, no raw code!) -->
+  <div class="row g-3 mb-5">
+    
+    <!-- C: CREATE -->
+    <div class="col-md-6 col-lg-3">
+      <div class="crud-stat-card card-create">
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 700;">CREATE</span>
+            <i class="bi bi-plus-circle-fill text-success fs-5"></i>
+          </div>
+          <h5 class="fw-bold text-white mb-1">Add Product</h5>
+          <p class="text-muted-custom mb-3" style="font-size: 0.84rem; line-height: 1.5;">
+            Register new inventory items with unique SKU, category, stock quantities, and supplier contact details.
+          </p>
+        </div>
+        <a href="{% url 'product_create' %}" class="btn btn-sm btn-success w-100 mt-2" style="border-radius: 8px; font-weight: 600; padding: 0.5rem;">
+          <i class="bi bi-plus-lg me-1"></i> Add New Product
+        </a>
+      </div>
+    </div>
+
+    <!-- R: READ -->
+    <div class="col-md-6 col-lg-3">
+      <div class="crud-stat-card card-read">
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700;">READ</span>
+            <i class="bi bi-eye-fill text-info fs-5"></i>
+          </div>
+          <h5 class="fw-bold text-white mb-1">Browse &amp; Search</h5>
+          <p class="text-muted-custom mb-3" style="font-size: 0.84rem; line-height: 1.5;">
+            Explore the live product catalog, search by name or SKU, and filter products across multiple categories.
+          </p>
+        </div>
+        <a href="{% url 'product_list' %}" class="btn btn-sm btn-info w-100 mt-2" style="border-radius: 8px; font-weight: 600; color: #fff; padding: 0.5rem;">
+          <i class="bi bi-search me-1"></i> View Catalog
+        </a>
+      </div>
+    </div>
+
+    <!-- U: UPDATE -->
+    <div class="col-md-6 col-lg-3">
+      <div class="crud-stat-card card-update">
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; font-weight: 700;">UPDATE</span>
+            <i class="bi bi-pencil-square text-warning fs-5"></i>
+          </div>
+          <h5 class="fw-bold text-white mb-1">Edit Record</h5>
+          <p class="text-muted-custom mb-3" style="font-size: 0.84rem; line-height: 1.5;">
+            Modify unit pricing, adjust stock numbers, and update supplier information directly from the table below.
+          </p>
+        </div>
+        <div class="text-center p-2 mt-2" style="background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.25); border-radius: 8px; font-size: 0.8rem; color: #fbbf24;">
+          <i class="bi bi-arrow-down-short"></i> Click <strong>Edit</strong> in table
+        </div>
+      </div>
+    </div>
+
+    <!-- D: DELETE -->
+    <div class="col-md-6 col-lg-3">
+      <div class="crud-stat-card card-delete">
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171; font-weight: 700;">DELETE</span>
+            <i class="bi bi-trash3-fill text-danger fs-5"></i>
+          </div>
+          <h5 class="fw-bold text-white mb-1">Safe Deletion</h5>
+          <p class="text-muted-custom mb-3" style="font-size: 0.84rem; line-height: 1.5;">
+            Permanently remove discontinued products securely with confirmation protection.
+          </p>
+        </div>
+        <div class="text-center p-2 mt-2" style="background: rgba(239, 68, 68, 0.08); border: 1px dashed rgba(239, 68, 68, 0.25); border-radius: 8px; font-size: 0.8rem; color: #f87171;">
+          <i class="bi bi-arrow-down-short"></i> Click <strong>Delete</strong> in table
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Live Database Records Table (Fixed dark theme with fully readable text!) -->
+  <div class="table-responsive-custom mb-5" style="background: #111629;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center px-4 py-3" style="border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);">
+      <div>
+        <span class="fw-bold text-white" style="font-size: 1.05rem;">
+          <i class="bi bi-database-check text-primary me-2"></i> Current Inventory Records
+        </span>
+        <span class="badge ms-2" style="background: rgba(124, 92, 255, 0.2); color: var(--primary-light);">
+          {{ total_count }} Items
+        </span>
+      </div>
+      <a href="{% url 'product_create' %}" class="btn-primary-custom btn-sm">
+        <i class="bi bi-plus-lg"></i> + Add New Product
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table custom-table mb-0">
+        <thead>
+          <tr>
+            <th style="padding: 1rem 1.25rem;">SKU</th>
+            <th style="padding: 1rem 1.25rem;">Product Name</th>
+            <th style="padding: 1rem 1.25rem;">Category</th>
+            <th class="text-center" style="padding: 1rem 1.25rem;">Quantity</th>
+            <th style="padding: 1rem 1.25rem;">Unit Price</th>
+            <th style="padding: 1rem 1.25rem;">Stock Status</th>
+            <th class="text-end pe-4" style="padding: 1rem 1.25rem;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <td style="padding: 1rem 1.25rem;">
+              <span class="fw-bold" style="color: #a78bfa; font-family: monospace; font-size: 0.95rem;">
+                {{ product.product_id }}
+              </span>
+            </td>
+            <td style="padding: 1rem 1.25rem;">
+              <a href="{% url 'product_detail' product.id %}" class="fw-semibold text-white text-decoration-none">
+                {{ product.product_name }}
+              </a>
+            </td>
+            <td style="padding: 1rem 1.25rem;">
+              <span class="category-tag">{{ product.get_category_display }}</span>
+            </td>
+            <td class="text-center" style="padding: 1rem 1.25rem;">
+              <span class="fw-bold {% if product.quantity == 0 %}text-danger{% else %}text-light{% endif %}">
+                {{ product.quantity }}
+              </span>
+            </td>
+            <td style="padding: 1rem 1.25rem;">
+              <span class="fw-semibold" style="color: #38bdf8;">₹{{ product.price }}</span>
+            </td>
+            <td style="padding: 1rem 1.25rem;">
+              {% if product.quantity > 0 %}
+                <span class="status-badge status-badge-instock"><i class="bi bi-check-circle-fill"></i> In Stock</span>
+              {% else %}
+                <span class="status-badge status-badge-outofstock"><i class="bi bi-exclamation-triangle-fill"></i> Out of Stock</span>
+              {% endif %}
+            </td>
+            <td class="text-end pe-4" style="padding: 1rem 1.25rem;">
+              <div class="btn-group" role="group">
+                <a href="{% url 'product_detail' product.id %}" class="action-btn-sm" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25);" title="View Details">
+                  <i class="bi bi-eye"></i> View
+                </a>
+                <a href="{% url 'product_update' product.id %}" class="action-btn-sm ms-1" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25);" title="Edit Product">
+                  <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a href="{% url 'product_delete' product.id %}" class="action-btn-sm ms-1" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25);" title="Delete Product">
+                  <i class="bi bi-trash"></i> Delete
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted-custom">
+              No products found in the database. Click "+ Add New Product" to add your first item!
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Lab Experiment 8: Pagination Controls -->
+    {% include 'partials/_pagination.html' %}
+  </div>
+
+  <!-- Collapsible Viva Reference (Hidden by default so raw code never clutters the UI!) -->
+  <div class="accordion mb-4" id="vivaAccordion">
+    <div class="accordion-item" style="background: #111629; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; overflow: hidden;">
+      <h2 class="accordion-header" id="headingViva">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseViva" aria-expanded="false" aria-controls="collapseViva" style="background: #111629; color: #cbd5e1; font-weight: 600; font-size: 0.92rem; box-shadow: none;">
+          <i class="bi bi-journal-code text-primary-light me-2"></i> Lab Viva Examiner Reference: Django ORM Methods (Click to expand)
+        </button>
+      </h2>
+      <div id="collapseViva" class="accordion-collapse collapse" aria-labelledby="headingViva" data-bs-parent="#vivaAccordion">
+        <div class="accordion-body" style="background: #0e1326; color: #cbd5e1; font-size: 0.88rem;">
+          <div class="table-responsive">
+            <table class="table table-dark table-borderless align-middle mb-0" style="background: transparent;">
+              <thead>
+                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8;">
+                  <th>CRUD Operation</th>
+                  <th>Django ORM Python Syntax</th>
+                  <th>Equivalent Underlying SQL</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong class="text-success">[C] CREATE</strong></td>
+                  <td><code>Product.objects.create(...)</code> or <code>form.save()</code></td>
+                  <td class="text-muted-custom"><code>INSERT INTO inventory_product (...) VALUES (...)</code></td>
+                </tr>
+                <tr>
+                  <td><strong class="text-info">[R] READ</strong></td>
+                  <td><code>Product.objects.all()</code> / <code>Product.objects.get(id=pk)</code></td>
+                  <td class="text-muted-custom"><code>SELECT * FROM inventory_product WHERE id = pk</code></td>
+                </tr>
+                <tr>
+                  <td><strong class="text-warning">[U] UPDATE</strong></td>
+                  <td><code>prod = Product.objects.get(id=pk); prod.save()</code></td>
+                  <td class="text-muted-custom"><code>UPDATE inventory_product SET ... WHERE id = pk</code></td>
+                </tr>
+                <tr>
+                  <td><strong class="text-danger">[D] DELETE</strong></td>
+                  <td><code>Product.objects.get(id=pk).delete()</code></td>
+                  <td class="text-muted-custom"><code>DELETE FROM inventory_product WHERE id = pk</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account — StockEase{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper {
+    min-height: calc(85vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 0;
+  }
+  .auth-card {
+    background: #111629;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 40px rgba(124, 92, 255, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7c5cff, #38bdf8, #a78bfa);
+  }
+  .auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .auth-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7c5cff 0%, #4338ca 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.6rem;
+    box-shadow: 0 8px 24px rgba(124, 92, 255, 0.4);
+    margin-bottom: 1rem;
+  }
+  .input-icon-group {
+    position: relative;
+  }
+  .input-icon-group i.input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 1.05rem;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .input-icon-group input {
+    padding-left: 42px !important;
+  }
+  .password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 4px;
+    z-index: 5;
+  }
+  .password-toggle-btn:hover {
+    color: #a78bfa;
+  }
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: #64748b;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .auth-divider::before,
+  .auth-divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .auth-divider span {
+    padding: 0 0.85rem;
+  }
+  .form-help-text {
+    font-size: 0.76rem;
+    color: #94a3b8;
+    margin-top: 0.25rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container auth-wrapper">
+  <div class="row justify-content-center w-100">
+    <div class="col-lg-6 col-md-8 col-sm-11">
+
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-icon">
+            <i class="bi bi-person-plus-fill"></i>
+          </div>
+          <h2 class="fw-bold mb-1" style="color: #fff; font-size: 1.75rem;">Create Your Account</h2>
+          <p class="text-muted-custom mb-0" style="font-size: 0.92rem;">
+            Join StockEase to manage inventory, track stock levels, and organize products.
+          </p>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2 px-3 mb-3" style="font-size: 0.88rem; border-radius: 10px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5;">
+            {% for error in form.non_field_errors %}
+              <div><i class="bi bi-exclamation-circle me-1"></i> {{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'signup' %}" novalidate>
+          {% csrf_token %}
+
+          <!-- Name row (First Name & Last Name) -->
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">First Name</label>
+              <div class="input-icon-group">
+                <i class="bi bi-card-text input-icon"></i>
+                {{ form.first_name }}
+              </div>
+              {% if form.first_name.errors %}
+                <div class="text-danger mt-1" style="font-size: 0.8rem;">
+                  {{ form.first_name.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">Last Name</label>
+              <div class="input-icon-group">
+                <i class="bi bi-card-text input-icon"></i>
+                {{ form.last_name }}
+              </div>
+              {% if form.last_name.errors %}
+                <div class="text-danger mt-1" style="font-size: 0.8rem;">
+                  {{ form.last_name.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">
+              Username <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <i class="bi bi-person input-icon"></i>
+              {{ form.username }}
+            </div>
+            {% if form.username.errors %}
+              <div class="text-danger mt-1" style="font-size: 0.8rem;">
+                {{ form.username.errors.0 }}
+              </div>
+            {% else %}
+              <div class="form-help-text">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</div>
+            {% endif %}
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">
+              Email Address <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <i class="bi bi-envelope input-icon"></i>
+              {{ form.email }}
+            </div>
+            {% if form.email.errors %}
+              <div class="text-danger mt-1" style="font-size: 0.8rem;">
+                {{ form.email.errors.0 }}
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Password 1 -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">
+              Password <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <i class="bi bi-lock input-icon"></i>
+              {{ form.password1 }}
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('id_password1', this)" title="Show/Hide Password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% if form.password1.errors %}
+              <div class="text-danger mt-1" style="font-size: 0.8rem;">
+                {{ form.password1.errors.0 }}
+              </div>
+            {% else %}
+              <div class="form-help-text">{{ form.password1.help_text }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Password 2 (Confirm) -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">
+              Confirm Password <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <i class="bi bi-shield-check input-icon"></i>
+              {{ form.password2 }}
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('id_password2', this)" title="Show/Hide Password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% if form.password2.errors %}
+              <div class="text-danger mt-1" style="font-size: 0.8rem;">
+                {{ form.password2.errors.0 }}
+              </div>
+            {% else %}
+              <div class="form-help-text">{{ form.password2.help_text }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-primary-custom w-100 justify-content-center py-2 mt-3" style="font-size: 0.98rem;">
+            <i class="bi bi-person-check-fill"></i> Register Account
+          </button>
+        </form>
+
+        <div class="auth-divider">
+          <span>Already registered?</span>
+        </div>
+
+        <div class="text-center">
+          <a href="{% url 'login' %}" class="btn btn-outline-light w-100 py-2" style="border-radius: 10px; border-color: rgba(255, 255, 255, 0.15); font-size: 0.92rem; font-weight: 600; background: rgba(255, 255, 255, 0.03);">
+            <i class="bi bi-box-arrow-in-right me-1 text-primary-light"></i> Sign In to Existing Account
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function togglePasswordVisibility(fieldId, btn) {
+    const input = document.getElementById(fieldId);
+    if (!input) return;
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('bi-eye');
+      icon.classList.add('bi-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('bi-eye-slash');
+      icon.classList.add('bi-eye');
+    }
+  }
+</script>
+{% endblock %}
