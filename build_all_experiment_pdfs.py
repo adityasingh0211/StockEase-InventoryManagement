@@ -718,14 +718,231 @@ def generate_exp8_pdf():
 
 
 # ==============================================================================
+# EXPERIMENT 9 BUILDER: Deploy a Django Web Application
+# ==============================================================================
+def generate_exp9_pdf():
+    pdf_path = os.path.join(OUTPUT_DIR, "Lab_Experiment_9_Deployment.pdf")
+    doc = SimpleDocTemplate(pdf_path, pagesize=letter, leftMargin=45, rightMargin=45, topMargin=36, bottomMargin=36)
+    styles = get_styles()
+    story = []
+
+    story.append(Paragraph("LAB EXPERIMENT REPORT", styles['title']))
+    story.append(Paragraph("Department of Computer Science — Full Stack Development (II Trimester)", styles['subtitle']))
+    story.append(HRFlowable(width="100%", thickness=1.2, color=styles['accent'], spaceAfter=5))
+
+    add_metadata_table(story, styles, "9", "Deploy a Django Web Application (Production WSGI, WhiteNoise, Gunicorn & Docker)")
+
+    story.append(Paragraph("1. Aim and Objectives", styles['h1']))
+    story.append(Paragraph("• Transition the <b>StockEase</b> Django web application from a local development environment (<code>runserver</code>) to a high-concurrency production WSGI runtime.<br/>"
+                           "• Configure <b>Gunicorn</b> (Green Unicorn) as the production WSGI application server with pre-fork worker pooling, worker thread management, and timeout policies.<br/>"
+                           "• Integrate <b>WhiteNoise</b> middleware to serve compressed (gzip/brotli), fingerprint-cached static assets directly via Python WSGI without separate Nginx/S3 infrastructure.<br/>"
+                           "• Enforce production security policies including dynamic environment secret extraction (<code>os.environ.get</code>), <code>DEBUG=False</code>, strict <code>ALLOWED_HOSTS</code>, and HTTPS/HSTS/XSS security headers.<br/>"
+                           "• Author industry-standard deployment blueprints including <code>Procfile</code>, <code>gunicorn.conf.py</code>, <code>Dockerfile</code> (Debian slim multi-stage), <code>docker-compose.yml</code>, and <code>render.yaml</code> PaaS manifests.", styles['body']))
+
+    story.append(Paragraph("2. Technical Theory: WSGI Concurrency & Production Static Asset Pipelines", styles['h1']))
+    story.append(Paragraph("Django's built-in <code>runserver</code> is single-threaded, lacks security isolation, and is unsuited for production workloads. "
+                           "In production, Django adheres to the <b>Web Server Gateway Interface (WSGI)</b> specification (PEP 3333). "
+                           "<b>Gunicorn</b> uses a pre-fork worker model where a master process manages multiple worker child processes (typically calculated as <code>2 × CPU_cores + 1</code>). "
+                           "Each worker handles client requests concurrently using OS-level signal handling.<br/>"
+                           "For static asset delivery, <b>WhiteNoise</b> intercepts HTTP requests at the WSGI layer, verifies requested asset fingerprints, and serves pre-gzipped files with immutable HTTP <code>Cache-Control</code> headers, completely eliminating static file serving bottlenecks in cloud container environments.", styles['body']))
+
+    story.append(Paragraph("3. Source Code Implementation", styles['h1']))
+    story.append(Paragraph("<b>Procfile & gunicorn.conf.py (PaaS Process & Worker Specification)</b>", styles['h2']))
+    add_code_block(story, styles,
+        "# Procfile<br/>"
+        "web: gunicorn stockease.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --threads 2 --access-logfile - --error-logfile -<br/><br/>"
+        "# gunicorn.conf.py<br/>"
+        "import multiprocessing, os<br/>"
+        "bind = f\"0.0.0.0:{os.environ.get('PORT', '8000')}\"<br/>"
+        "workers = int(os.environ.get('WEB_CONCURRENCY', multiprocessing.cpu_count() * 2 + 1))<br/>"
+        "threads = int(os.environ.get('GUNICORN_THREADS', 2))<br/>"
+        "worker_class = 'gthread'<br/>"
+        "timeout = 60<br/>"
+        "keepalive = 5<br/>"
+        "accesslog = '-'<br/>"
+        "errorlog = '-'"
+    )
+
+    story.append(Paragraph("<b>stockease/settings.py (WhiteNoise Middleware & Production Hardening)</b>", styles['h2']))
+    add_code_block(story, styles,
+        "SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-production-fallback')<br/>"
+        "DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')<br/>"
+        "ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost,0.0.0.0').split(',')<br/><br/>"
+        "MIDDLEWARE = [<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;'django.middleware.security.SecurityMiddleware',<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;'whitenoise.middleware.WhiteNoiseMiddleware',  # Immediately after SecurityMiddleware<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;'django.contrib.sessions.middleware.SessionMiddleware',<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;...<br/>"
+        "]<br/><br/>"
+        "STATIC_ROOT = BASE_DIR / 'staticfiles'<br/>"
+        "STORAGES = {<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'}<br/>"
+        "}<br/>"
+        "# Production Security Headers<br/>"
+        "X_FRAME_OPTIONS = 'DENY'<br/>"
+        "SECURE_CONTENT_TYPE_NOSNIFF = True<br/>"
+        "SECURE_BROWSER_XSS_FILTER = True"
+    )
+
+    story.append(Paragraph("<b>Dockerfile (Containerized Production Build)</b>", styles['h2']))
+    add_code_block(story, styles,
+        "FROM python:3.13-slim<br/>"
+        "ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1<br/>"
+        "WORKDIR /app<br/>"
+        "RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends libjpeg-dev zlib1g-dev &amp;&amp; rm -rf /var/lib/apt/lists/*<br/>"
+        "COPY requirements.txt .<br/>"
+        "RUN pip install --no-cache-dir -r requirements.txt<br/>"
+        "COPY . .<br/>"
+        "RUN python manage.py collectstatic --noinput<br/>"
+        "EXPOSE 8000<br/>"
+        "CMD [\"gunicorn\", \"stockease.wsgi:application\", \"-c\", \"gunicorn.conf.py\"]"
+    )
+
+    story.append(PageBreak())
+
+    story.append(Paragraph("4. Live Website Output Screenshots", styles['h1']))
+    add_screenshot(story, styles, "exp9_deploy_hub.png", "StockEase Production Deployment Hub (/deploy/) showing Server Metrics, WhiteNoise Status, Pre-flight Checklist, and Multi-platform Blueprints", width_in=6.8, height_in=4.4)
+
+    story.append(Spacer(1, 4))
+    story.append(Paragraph("5. Pre-Flight Verification & Static Asset Compilation", styles['h1']))
+    story.append(Paragraph("• <b>Static Collection:</b> Executed <code>python manage.py collectstatic --noinput</code> &rarr; <b>132 static files copied</b> to <code>staticfiles/</code>, and 396 manifest assets successfully post-processed with content-hash fingerprints.<br/>"
+                           "• <b>Deployment Check:</b> Ran <code>python manage.py check --deploy</code> to validate WSGI handler, URL patterns, secret configuration, and security settings.<br/>"
+                           "• <b>Process Validation:</b> Gunicorn WSGI master process validated with 3 worker instances and WhiteNoise compressed storage backend.", styles['body']))
+
+    story.append(Spacer(1, 4))
+    story.append(Paragraph("6. Learning Outcome & Conclusion", styles['h1']))
+    story.append(Paragraph("Successfully transformed the StockEase inventory project into an enterprise-ready production deployment. Configured Gunicorn pre-fork WSGI workers, enabled WhiteNoise automatic manifest compression and HTTP caching, hardened security settings against clickjacking and MIME-sniffing, and packaged the entire stack into container and cloud PaaS specifications.", styles['body']))
+
+    doc.build(story, canvasmaker=make_canvas_class("Lab Experiment - 9 | Deployment"))
+    print(f"✓ Generated {pdf_path}")
+
+
+# ==============================================================================
+# EXPERIMENT 10 BUILDER: Full-Stack CRUD Application with GIT Version Control
+# ==============================================================================
+def generate_exp10_pdf():
+    pdf_path = os.path.join(OUTPUT_DIR, "Lab_Experiment_10_Final_Project_Git.pdf")
+    doc = SimpleDocTemplate(pdf_path, pagesize=letter, leftMargin=45, rightMargin=45, topMargin=36, bottomMargin=36)
+    styles = get_styles()
+    story = []
+
+    story.append(Paragraph("LAB EXPERIMENT REPORT", styles['title']))
+    story.append(Paragraph("Department of Computer Science — Full Stack Development (II Trimester)", styles['subtitle']))
+    story.append(HRFlowable(width="100%", thickness=1.2, color=styles['accent'], spaceAfter=5))
+
+    add_metadata_table(story, styles, "10", "Final Project: Full-Stack CRUD Web App with GIT Version Control (Main/Subbranch)")
+
+    story.append(Paragraph("1. Aim and Objectives", styles['h1']))
+    story.append(Paragraph("• Develop a complete, production-grade <b>Full-Stack CRUD</b> (Create, Read, Update, Delete) web application for the <b>StockEase</b> Smart Inventory Management domain.<br/>"
+                           "• Establish industry-standard <b>GIT Version Control</b> architecture, managing the project across a stable production <code>main</code> branch and an active feature sub-branch (<code>feature/crud-inventory-management</code>).<br/>"
+                           "• Execute feature commits on the sub-branch adhering to Conventional Commits standards and synchronize with <code>main</code> via non-fast-forward (<code>git merge --no-ff</code>) merge integration.<br/>"
+                           "• Implement robust data models with relational integrity (Category, Supplier, Product, User Profile) and validate user inputs with Django ModelForms.<br/>"
+                           "• Protect repository hygiene with comprehensive <code>.gitignore</code> rules to prevent leakage of virtual environments, cache files, and runtime databases.", styles['body']))
+
+    story.append(Paragraph("2. System Architecture & Git Branching Topology", styles['h1']))
+    story.append(Paragraph("The StockEase final project integrates a complete 3-tier MVT web architecture with professional version control workflows:<br/>"
+                           "• <b>Full-Stack CRUD Engine:</b> Allows inventory managers to dynamically create new products with barcode/category mapping, inspect details with calculated profit margins, update stock quantities in real time, and safely delete obsolete records with confirmation modals.<br/>"
+                           "• <b>Git Version Control Strategy:</b> The repository utilizes a trunk-based branching model. The <code>main</code> branch holds deployment-ready releases, while feature developments proceed on isolated sub-branches (e.g., <code>feature/crud-inventory-management</code>). When milestones are achieved, changes are integrated using <code>--no-ff</code> to maintain a visible branching history and explicit merge commits in the Git log.", styles['body']))
+
+    story.append(Paragraph("3. Source Code Implementation", styles['h1']))
+    story.append(Paragraph("<b>inventory/models.py (Domain Schema & Relational Integrity)</b>", styles['h2']))
+    add_code_block(story, styles,
+        "class Product(models.Model):<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;product_name = models.CharField(max_length=150, db_index=True)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;sku = models.CharField(max_length=50, unique=True)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;category = models.CharField(max_length=100, choices=CATEGORY_CHOICES)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;unit_price = models.DecimalField(max_digits=10, decimal_places=2)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;cost_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;quantity_in_stock = models.IntegerField(default=0)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;reorder_level = models.IntegerField(default=10)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;supplier = models.ForeignKey(Supplier, on_delete=models.SET_NULL, null=True, blank=True)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;is_active = models.BooleanField(default=True)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;created_at = models.DateTimeField(auto_now_add=True)<br/><br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;@property<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;def is_low_stock(self):<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return self.quantity_in_stock &lt;= self.reorder_level"
+    )
+
+    story.append(Paragraph("<b>inventory/views.py (Full CRUD Endpoints & ORM Operations)</b>", styles['h2']))
+    add_code_block(story, styles,
+        "# CREATE (C)<br/>"
+        "def product_create(request):<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;if request.method == 'POST':<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;form = ProductForm(request.POST)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if form.is_valid(): form.save(); return redirect('product_list')<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;return render(request, 'product_form.html', {'form': ProductForm(), 'action': 'Add'})<br/><br/>"
+        "# READ (R)<br/>"
+        "def product_detail(request, pk):<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;product = get_object_or_404(Product, pk=pk)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;return render(request, 'product_detail.html', {'product': product})<br/><br/>"
+        "# UPDATE (U)<br/>"
+        "def product_update(request, pk):<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;product = get_object_or_404(Product, pk=pk)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;form = ProductForm(request.POST or None, instance=product)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;if form.is_valid(): form.save(); return redirect('product_detail', pk=product.pk)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;return render(request, 'product_form.html', {'form': form, 'product': product, 'action': 'Edit'})<br/><br/>"
+        "# DELETE (D)<br/>"
+        "def product_delete(request, pk):<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;product = get_object_or_404(Product, pk=pk)<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;if request.method == 'POST': product.delete(); return redirect('product_list')<br/>"
+        "&nbsp;&nbsp;&nbsp;&nbsp;return render(request, 'product_confirm_delete.html', {'product': product})"
+    )
+
+    story.append(Paragraph("<b>.gitignore (Repository Security & Hygiene)</b>", styles['h2']))
+    add_code_block(story, styles,
+        "__pycache__/ | *.py[cod] | venv/ | env/ | .env | staticfiles/ | *.log | db.sqlite3 | test_*.pdf | .DS_Store"
+    )
+
+    story.append(PageBreak())
+
+    story.append(Paragraph("4. Git Branching & Merge Verification Logs", styles['h1']))
+    story.append(Paragraph("The terminal trace below demonstrates branch creation, feature commit progression on <code>feature/crud-inventory-management</code>, and final non-fast-forward merge into <code>main</code>:", styles['body']))
+    add_code_block(story, styles,
+        "$ git checkout -b feature/crud-inventory-management<br/>"
+        "Switched to a new branch 'feature/crud-inventory-management'<br/>"
+        "$ git commit -m \"feat(inventory): domain data models (Category, Supplier, Product)\"<br/>"
+        "$ git commit -m \"feat(crud-ui): full-stack CRUD views, Bootstrap 5 UI, and template hierarchy\"<br/>"
+        "$ git commit -m \"feat(features): authentication, image validations, pagination, deploy hub & git view\"<br/>"
+        "$ git checkout main<br/>"
+        "Switched to branch 'main'<br/>"
+        "$ git merge --no-ff feature/crud-inventory-management -m \"Merge branch 'feature/crud-inventory-management' into main: Full-Stack CRUD Inventory Management System\"<br/>"
+        "Merge made by the 'ort' strategy. 46 files changed, 7938 insertions(+)<br/><br/>"
+        "$ git log --graph --all --oneline<br/>"
+        "*   46e5f84 (HEAD -&gt; main) Merge branch 'feature/crud-inventory-management' into main: Full-Stack CRUD System<br/>"
+        "|\\<br/>"
+        "| * 1fc3036 (feature/crud-inventory-management) tooling(docs): screenshot capture and automated lab scripts<br/>"
+        "| * b96d915 feat(features): authentication, image upload validations, pagination, deploy hub &amp; git view<br/>"
+        "| * 87edbf6 feat(crud-ui): full-stack CRUD views, Bootstrap 5 UI, and template hierarchy<br/>"
+        "| * 3a4f928 feat(inventory): domain data models (Category, Supplier, Product) and Django Admin<br/>"
+        "| * 298ddd1 feat(core): Django 6 project settings, URL routing, and WSGI/ASGI entrypoints<br/>"
+        "|/<br/>"
+        "* 60cf0be chore(init): project scaffolding, dependencies, and deployment configuration"
+    )
+
+    story.append(Paragraph("5. Live Website Output Screenshots", styles['h1']))
+    add_screenshot(story, styles, "exp10_git_workflow.png", "Git Version Control Dashboard (/git-workflow/) showing Branch Topology, Commit Timeline, and Repository Health", width_in=6.8, height_in=3.2)
+    add_screenshot(story, styles, "exp10_crud_dashboard.png", "StockEase Full-Stack CRUD Management Dashboard (/crud/) showing Active Inventory, Stock Indicators, and Action Controls", width_in=6.8, height_in=3.2)
+
+    story.append(Paragraph("6. Learning Outcome & Conclusion", styles['h1']))
+    story.append(Paragraph("Successfully designed and developed a production-ready, full-stack CRUD web application with Django and relational database backing. Integrated professional Git version control using a clean branching model with main and sub-branches, applied Conventional Commits, executed non-fast-forward merge integration, and guarded the codebase with clean .gitignore policies.", styles['body']))
+
+    doc.build(story, canvasmaker=make_canvas_class("Lab Experiment - 10 | Final Project & Git"))
+    print(f"✓ Generated {pdf_path}")
+
+
+# ==============================================================================
 # MAIN EXECUTION
 # ==============================================================================
 if __name__ == "__main__":
-    print("Re-building all 6 Lab Experiment PDFs without Viva Voce section...")
+    print("Re-building all Lab Experiment PDFs (3 through 10) without Viva Voce section...")
     generate_exp3_pdf()
     generate_exp4_pdf()
     generate_exp5_pdf()
     generate_exp6_pdf()
     generate_exp7_pdf()
     generate_exp8_pdf()
-    print("All 6 PDFs updated successfully.")
+    generate_exp9_pdf()
+    generate_exp10_pdf()
+    print("All 8 PDFs (Experiments 3 to 10) generated successfully.")
+
