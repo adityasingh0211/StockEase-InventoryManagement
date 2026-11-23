@@ -18,6 +18,9 @@ targets = [
     ("exp7_profile.png", "http://127.0.0.1:8000/profile/?preview=1"),
     ("exp8_pagination_page1.png", "http://127.0.0.1:8000/products/?page=1"),
     ("exp8_pagination_page2.png", "http://127.0.0.1:8000/products/?page=2"),
+    ("exp9_deploy_hub.png", "http://127.0.0.1:8000/deploy/"),
+    ("exp10_git_workflow.png", "http://127.0.0.1:8000/git-workflow/"),
+    ("exp10_crud_dashboard.png", "http://127.0.0.1:8000/crud/"),
 ]
 
 for filename, url in targets:
@@ -27,6 +30,7 @@ for filename, url in targets:
         "--headless",
         "--no-sandbox",
         "--disable-gpu",
+        "--force-device-scale-factor=2",
         "--virtual-time-budget=2000",
         "--user-data-dir=/tmp/chrome-capture-profile",
         f"--screenshot={out_path}",

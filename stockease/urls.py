@@ -27,6 +27,12 @@ urlpatterns = [
 
     # User Profile & Image Uploads (Exp 7)
     path('profile/', views.profile_view, name='profile'),
+
+    # Production Deployment Hub (Exp 9)
+    path('deploy/', views.deploy_hub, name='deploy_hub'),
+
+    # Git Version Control & Final Project (Exp 10)
+    path('git-workflow/', views.git_workflow, name='git_workflow'),
 ]
 
 # Serve user uploaded media files in development
