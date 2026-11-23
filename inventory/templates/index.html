@@ -1,0 +1,584 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockEase — Smart Inventory Management System</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons 1.11.3 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- StockEase Custom CSS -->
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+<body>
+
+    <!-- Ambient Glowing Orbs -->
+    <div class="glow-wrapper">
+        <div class="hero-glow glow-one"></div>
+        <div class="hero-glow glow-two"></div>
+        <div class="hero-glow glow-bottom"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+        <div class="container">
+            <a class="brand-logo" href="{% url 'home' %}">
+                <div class="brand-icon-box">
+                    <i class="bi bi-box-seam-fill"></i>
+                </div>
+                <span><span class="brand-name">Stock</span><span class="brand-accent">Ease</span></span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarStockEase" aria-controls="navbarStockEase" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarStockEase">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-1 my-2 my-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom active" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'product_list' %}">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'crud_dashboard' %}">
+                            <i class="bi bi-cpu me-1 text-primary-light"></i>CRUD Ops
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#contact">Contact</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'validation' %}">Validation</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'dynamic_demo' %}">
+                            <i class="bi bi-magic me-1"></i>Dynamic Demo
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown ms-lg-2">
+                        <a class="nav-link nav-link-custom d-flex align-items-center gap-2 dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: rgba(124, 92, 255, 0.15); border: 1px solid rgba(124, 92, 255, 0.3); border-radius: 9999px; padding: 0.35rem 0.9rem !important;">
+                            {% if user.profile.avatar_url %}
+                                <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid #a78bfa;">
+                            {% else %}
+                                <i class="bi bi-person-circle text-gradient"></i>
+                            {% endif %}
+                            <span style="color: #fff; font-weight: 600;">{{ user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" style="background: #111629; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                            <li><h6 class="dropdown-header text-muted-custom" style="font-size:0.75rem;">SIGNED IN AS</h6></li>
+                            <li><span class="dropdown-item-text" style="color:#fff; font-weight:600; font-size:0.88rem;">{{ user.username }}</span></li>
+                            {% if user.email %}<li><span class="dropdown-item-text text-muted-custom" style="font-size:0.78rem;">{{ user.email }}</span></li>{% endif %}
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,0.08);"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'profile' %}">
+                                    <i class="bi bi-person-bounding-box me-2 text-primary-light"></i> User Profile &amp; Image
+                                </a>
+                            </li>
+                            {% if user.is_staff or user.is_superuser %}
+                            <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock me-2 text-primary-light"></i> Django Admin</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider" style="border-color: rgba(255,255,255,0.08);"></li>
+                            <li>
+                                <a class="dropdown-item text-danger d-flex align-items-center" href="{% url 'logout' %}">
+                                    <i class="bi bi-box-arrow-right me-2"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn-secondary-custom" href="{% url 'login' %}">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item ms-1">
+                        <a class="btn-primary-custom" href="{% url 'signup' %}" style="padding: 0.45rem 1rem; font-size: 0.88rem;">
+                            <i class="bi bi-person-plus-fill"></i> Sign Up
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Django Messages Alert Banner -->
+    {% if messages %}
+    <div class="container" style="padding-top: 85px; position: relative; z-index: 1040;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-lg d-flex align-items-center justify-content-between mb-3" role="alert" style="border-radius: 14px; border: 1px solid rgba(255,255,255,0.15); background: rgba(17, 22, 41, 0.95); backdrop-filter: blur(14px); color: #fff;">
+            <div class="d-flex align-items-center gap-2">
+                {% if message.tags == 'success' %}
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                {% elif message.tags == 'danger' or message.tags == 'error' %}
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                {% elif message.tags == 'warning' %}
+                    <i class="bi bi-exclamation-circle-fill text-warning fs-5"></i>
+                {% else %}
+                    <i class="bi bi-info-circle-fill text-info fs-5"></i>
+                {% endif %}
+                <span>{{ message }}</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero">
+        <div class="container position-relative" style="z-index: 1;">
+            <div class="row align-items-center g-5">
+                
+                <!-- Hero Left: Text & CTA -->
+                <div class="col-lg-6">
+                    <div class="section-tag">
+                        <i class="bi bi-stars"></i> Smarter Inventory. Better Business.
+                    </div>
+                    <h1 class="hero-title">
+                        Take Control of<br>
+                        <span class="text-gradient">Your Inventory.</span>
+                    </h1>
+                    <p class="hero-description">
+                        Simplify stock management, track sales, and grow your business with an intelligent inventory management platform.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <a href="{% url 'product_list' %}" class="btn-primary-custom">
+                            Get Started <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                        <a href="#features" class="btn-secondary-custom">
+                            Explore Features <i class="bi bi-arrow-down-short"></i>
+                        </a>
+                    </div>
+
+                    <div class="hero-badges">
+                        <div class="badge-item">
+                            <i class="bi bi-check-circle-fill check-icon"></i> Easy to use
+                        </div>
+                        <div class="badge-item">
+                            <i class="bi bi-check-circle-fill check-icon"></i> Real-time stock tracking
+                        </div>
+                        <div class="badge-item">
+                            <i class="bi bi-shield-check check-icon text-info"></i> Django Powered MVT
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Right: Interactive Dashboard Preview Card -->
+                <div class="col-lg-6">
+                    <div class="dashboard-preview-card">
+                        
+                        <!-- Preview Header -->
+                        <div class="preview-header">
+                            <div>
+                                <div class="preview-subtag">OVERVIEW</div>
+                                <div class="preview-title">Inventory Dashboard</div>
+                            </div>
+                            <div class="live-indicator">
+                                <span class="pulse-dot"></span> Live Sync
+                            </div>
+                        </div>
+
+                        <!-- Top Metric Mini Cards -->
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="stat-mini-card">
+                                    <div class="stat-mini-label">Total Products</div>
+                                    <div class="stat-mini-value">1,248</div>
+                                    <div class="stat-growth">
+                                        <i class="bi bi-arrow-up-short fs-6"></i> 12.5% this month
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="stat-mini-card">
+                                    <div class="stat-mini-label">Total Sales</div>
+                                    <div class="stat-mini-value">₹84.6K</div>
+                                    <div class="stat-growth">
+                                        <i class="bi bi-arrow-up-short fs-6"></i> 8.2% this month
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sales Performance HTML/CSS Bar Chart -->
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <div>
+                                    <span class="preview-subtag" style="font-size: 0.68rem;">SALES PERFORMANCE</span>
+                                    <div style="font-weight: 600; font-size: 0.95rem; color: #fff;">Monthly Overview</div>
+                                </div>
+                                <span class="badge" style="background: rgba(124, 92, 255, 0.15); color: var(--primary-light); font-weight: 500;">
+                                    FY 2026
+                                </span>
+                            </div>
+
+                            <div class="chart-bars-wrap">
+                                <div class="bar-column">
+                                    <div class="bar-fill" data-height="45%" style="height: 45%;"></div>
+                                    <span class="bar-label">Jan</span>
+                                </div>
+                                <div class="bar-column">
+                                    <div class="bar-fill" data-height="60%" style="height: 60%;"></div>
+                                    <span class="bar-label">Feb</span>
+                                </div>
+                                <div class="bar-column">
+                                    <div class="bar-fill" data-height="52%" style="height: 52%;"></div>
+                                    <span class="bar-label">Mar</span>
+                                </div>
+                                <div class="bar-column">
+                                    <div class="bar-fill" data-height="75%" style="height: 75%;"></div>
+                                    <span class="bar-label">Apr</span>
+                                </div>
+                                <div class="bar-column">
+                                    <div class="bar-fill" data-height="68%" style="height: 68%;"></div>
+                                    <span class="bar-label">May</span>
+                                </div>
+                                <div class="bar-column">
+                                    <div class="bar-fill bar-active" data-height="92%" style="height: 92%;"></div>
+                                    <span class="bar-label" style="color: #38bdf8; font-weight: 600;">Jun</span>
+                                </div>
+                                <div class="bar-column">
+                                    <div class="bar-fill" data-height="84%" style="height: 84%;"></div>
+                                    <span class="bar-label">Jul</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stock Status Health Progress -->
+                        <div class="health-box">
+                            <div class="health-header">
+                                <div>
+                                    <span class="preview-subtag" style="font-size: 0.68rem;">STOCK STATUS</span>
+                                    <div style="font-weight: 600; font-size: 0.92rem; color: #fff;">Inventory Health</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span style="font-size: 0.85rem; color: #34d399; font-weight: 600;">Healthy Stock</span>
+                                    <span style="font-size: 0.9rem; font-weight: 700; color: #fff;">78%</span>
+                                </div>
+                            </div>
+                            <div class="custom-progress mt-2">
+                                <div class="custom-progress-bar" role="progressbar" style="width: 78%;" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Notification Card -->
+                        <div class="floating-sync-card">
+                            <div class="sync-icon-box">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.82rem; font-weight: 700; color: #fff;">Stock Updated</div>
+                                <div style="font-size: 0.74rem; color: var(--text-muted);">Inventory synced successfully</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section-padding" id="features">
+        <div class="container position-relative" style="z-index: 1;">
+            
+            <div class="text-center section-header">
+                <div class="section-tag">
+                    <i class="bi bi-grid-fill"></i> POWERFUL FEATURES
+                </div>
+                <h2 class="section-title">
+                    Everything You Need to <span class="text-gradient">Manage Better</span>
+                </h2>
+                <p class="section-subtitle">
+                    Powerful tools designed to make your inventory operations simple and efficient.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Feature 1 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <h3 class="feature-title">1. Stock Management</h3>
+                        <p class="feature-text">
+                            Monitor inventory levels, update quantities, and manage products efficiently.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                        <h3 class="feature-title">2. Smart Billing</h3>
+                        <p class="feature-text">
+                            Record sales transactions and generate accurate customer bills.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <h3 class="feature-title">3. Sales Analytics</h3>
+                        <p class="feature-text">
+                            Understand sales performance using meaningful reports and insights.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-bell"></i>
+                        </div>
+                        <h3 class="feature-title">4. Low Stock Alerts</h3>
+                        <p class="feature-text">
+                            Identify products running low and stay prepared for restocking.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <h3 class="feature-title">5. Supplier Management</h3>
+                        <p class="feature-text">
+                            Organize supplier details and simplify purchase tracking.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h3 class="feature-title">6. Secure Access</h3>
+                        <p class="feature-text">
+                            Build a secure platform with role-based access and authentication.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jump to Product Action -->
+            <div class="text-center mt-5">
+                <a href="{% url 'product_list' %}" class="btn-primary-custom px-4 py-3">
+                    <i class="bi bi-table"></i> Open Product Management Hub <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section-padding" id="about">
+        <div class="container position-relative" style="z-index: 1;">
+            <div class="about-card">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7">
+                        <div class="section-tag mb-2">
+                            <i class="bi bi-info-circle-fill"></i> Centralized Architecture
+                        </div>
+                        <h2 class="section-title text-start mb-3">
+                            About <span class="text-gradient">StockEase</span>
+                        </h2>
+                        <p style="font-size: 1.05rem; color: #cbd5e1; line-height: 1.8;">
+                            StockEase is designed to simplify inventory operations for businesses by providing a centralized system to manage products, stock levels, suppliers, and sales.
+                        </p>
+                        <p style="font-size: 1rem; color: var(--text-muted); line-height: 1.7;">
+                            By replacing error-prone spreadsheets with automated database validation, StockEase reduces manual inventory work and helps businesses keep their stock information organized, accurate, and readily actionable.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 mt-4">
+                            <div class="d-flex align-items-center gap-2 text-white">
+                                <i class="bi bi-patch-check-fill text-primary"></i> SQLite Database Backed
+                            </div>
+                            <div class="d-flex align-items-center gap-2 text-white">
+                                <i class="bi bi-patch-check-fill text-primary"></i> Django Admin Controls
+                            </div>
+                            <div class="d-flex align-items-center gap-2 text-white">
+                                <i class="bi bi-patch-check-fill text-primary"></i> MVT Clean Architecture
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="about-highlight-box">
+                                    <div style="font-size: 2rem; font-weight: 800; color: #a78bfa;">100%</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-muted);">Real-time Sync</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="about-highlight-box">
+                                    <div style="font-size: 2rem; font-weight: 800; color: #38bdf8;">0</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-muted);">Manual Overhead</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="about-highlight-box text-start p-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="brand-icon-box flex-shrink-0" style="width: 44px; height: 44px;">
+                                            <i class="bi bi-database-check fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 700; color: #fff;">Automated Validation</div>
+                                            <div style="font-size: 0.82rem; color: var(--text-muted);">Instant stock shortage alerts & telemetry</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section-padding" id="contact">
+        <div class="container position-relative" style="z-index: 1;">
+            
+            <div class="text-center section-header">
+                <div class="section-tag">
+                    <i class="bi bi-chat-dots-fill"></i> GET IN TOUCH
+                </div>
+                <h2 class="section-title">
+                    Contact <span class="text-gradient">StockEase Support</span>
+                </h2>
+                <p class="section-subtitle">
+                    Have questions about implementing StockEase in your enterprise? Reach out to our technical team.
+                </p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                
+                <!-- Contact Info 1: Email -->
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+                        <div class="contact-icon-box">
+                            <i class="bi bi-envelope-at-fill"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.05rem; color: #fff;">Email</div>
+                            <div class="text-muted-custom mt-1" style="font-size: 0.92rem;">support@stockease.example.com</div>
+                            <div class="text-muted-custom" style="font-size: 0.82rem;">Mon - Fri, 9am - 6pm IST</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Info 2: Phone -->
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+                        <div class="contact-icon-box">
+                            <i class="bi bi-telephone-fill"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.05rem; color: #fff;">Phone</div>
+                            <div class="text-muted-custom mt-1" style="font-size: 0.92rem;">+91 98765 43210</div>
+                            <div class="text-muted-custom" style="font-size: 0.82rem;">Toll-free customer desk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Info 3: Address -->
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+                        <div class="contact-icon-box">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.05rem; color: #fff;">Address</div>
+                            <div class="text-muted-custom mt-1" style="font-size: 0.92rem;">Tech Park Innovation Hub, Sector 62</div>
+                            <div class="text-muted-custom" style="font-size: 0.82rem;">Noida, Uttar Pradesh, India</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="custom-footer">
+        <div class="container">
+            <div class="row g-4 align-items-center">
+                
+                <div class="col-lg-5">
+                    <a class="brand-logo mb-3" href="{% url 'home' %}">
+                        <div class="brand-icon-box">
+                            <i class="bi bi-box-seam-fill"></i>
+                        </div>
+                        <span><span class="brand-name">Stock</span><span class="brand-accent">Ease</span></span>
+                    </a>
+                    <p style="font-size: 0.92rem; color: var(--text-muted); max-width: 360px;">
+                        Smart Inventory Management system designed to simplify product tracking, prevent stockouts, and streamline logistics operations.
+                    </p>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem;">Quick Links</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="{% url 'home' %}" class="footer-link">Home</a></li>
+                        <li><a href="#features" class="footer-link">Features</a></li>
+                        <li><a href="{% url 'product_list' %}" class="footer-link">Products</a></li>
+                        <li><a href="{% url 'validation' %}" class="footer-link">Validation</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h5 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem;">System Administration</h5>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        Authorized store managers can access the inventory database controls via Django Admin.
+                    </p>
+                    <a href="{% url 'admin:index' %}" class="btn-secondary-custom btn-sm">
+                        <i class="bi bi-shield-lock"></i> Open Admin Panel
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p class="mb-0">© 2026 StockEase. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3.3 Bundle JS with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- StockEase Custom JS -->
+    <script src="{% static 'inventory/script.js' %}"></script>
+</body>
+</html>

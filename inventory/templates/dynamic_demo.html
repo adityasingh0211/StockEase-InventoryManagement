@@ -1,0 +1,593 @@
+{% extends "base.html" %}
+{% load static %}
+{% load inventory_tags %}
+
+{% comment %}
+  dynamic_demo.html
+  ─────────────────
+  Demonstrates every major Django template feature:
+    1.  Template inheritance   → {% extends %} + {% block %}
+    2.  Loading custom tags    → {% load inventory_tags %}
+    3.  Variable output        → {{ variable }}
+    4.  Dot notation           → {{ product.product_name }}
+    5.  Built-in filters       → | date, | upper, | lower, | length, | pluralize, | default
+    6.  Custom filters         → | rupees, | stock_status, | status_class, | category_icon, | multiply, | truncate_email
+    7.  Simple tags            → {% total_products %}  {% in_stock_count %}
+    8.  Inclusion tags         → {% stock_summary_badge %}  {% low_stock_alert %}
+    9.  {% for %} loop         → iterate queryset + forloop variables
+   10.  {% if / elif / else %}  → conditional rendering
+   11.  {% with %}             → local variable assignment
+   12.  {% url %}              → reverse URL lookup
+   13.  {% static %}           → static file URL
+   14.  {% comment %}          → ignored by Django
+   15.  {% now %}              → current date/time
+   16.  {% cycle %}            → alternating values in loop
+   17.  {{ forloop.counter }}  → loop counter variable
+{% endcomment %}
+
+{% block title %}Dynamic Template Demo{% endblock %}
+
+{% block nav_dynamic %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Demo-page extras ─────────────────────────── */
+  .demo-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .demo-section-title {
+    color: #a78bfa;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .demo-heading {
+    color: #e2e8f0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .tag-pill {
+    display:inline-block;
+    background:rgba(99,102,241,0.15);
+    border:1px solid rgba(99,102,241,0.3);
+    color:#a5b4fc;
+    font-family:monospace;
+    font-size:0.8rem;
+    padding:3px 10px;
+    border-radius:20px;
+    margin:3px 2px;
+  }
+  .feature-row {
+    background:rgba(255,255,255,0.02);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:10px;
+    padding:12px 16px;
+    margin-bottom:8px;
+  }
+  .feature-label {
+    color:#94a3b8;font-size:0.8rem;font-family:monospace;
+  }
+  .feature-value {
+    color:#e2e8f0;font-size:0.88rem;font-weight:500;
+  }
+  .status-badge-instock {
+    background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.35);
+    color:#4ade80;padding:3px 10px;border-radius:20px;font-size:0.78rem;
+  }
+  .status-badge-lowstock {
+    background:rgba(234,179,8,0.18);border:1px solid rgba(234,179,8,0.35);
+    color:#fbbf24;padding:3px 10px;border-radius:20px;font-size:0.78rem;
+  }
+  .status-badge-outofstock {
+    background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.35);
+    color:#f87171;padding:3px 10px;border-radius:20px;font-size:0.78rem;
+  }
+  .code-snippet {
+    background:#0f172a;border:1px solid rgba(99,102,241,0.25);
+    color:#93c5fd;font-family:monospace;font-size:0.78rem;
+    padding:10px 14px;border-radius:8px;margin-bottom:12px;
+    white-space:pre-wrap;
+  }
+  .zebra-even { background:rgba(255,255,255,0.02); }
+  .zebra-odd  { background:rgba(99,102,241,0.04); }
+</style>
+{% endblock extra_css %}
+
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- ──────────────────── PAGE HEADER ──────────────────── -->
+  <div class="mb-5">
+    <p class="demo-section-title">Lab Experiment</p>
+    <h1 style="color:#e2e8f0;font-size:2rem;font-weight:700;">
+      Django Templates — <span style="color:#a78bfa;">Dynamic Content</span>
+    </h1>
+    <p style="color:#94a3b8;max-width:720px;">
+      This page demonstrates every core Django template feature in a single view:
+      template inheritance, custom tags &amp; filters, built-in filters, control flow,
+      loops with <code>forloop</code> variables, and more.
+    </p>
+
+    <!-- ── Tag pills listing features ── -->
+    <div class="mt-3">
+      <span class="tag-pill">{% templatetag openblock %} extends {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} block {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} load {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openvariable %} variable {% templatetag closevariable %}</span>
+      <span class="tag-pill">{% templatetag openblock %} for {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} if / elif / else {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} with {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} url {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} static {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} now {% templatetag closeblock %}</span>
+      <span class="tag-pill">{% templatetag openblock %} cycle {% templatetag closeblock %}</span>
+      <span class="tag-pill">custom filters</span>
+      <span class="tag-pill">simple_tag</span>
+      <span class="tag-pill">inclusion_tag</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 1 : Variable output + Built-in filters
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 1</p>
+    <h2 class="demo-heading"><i class="bi bi-braces me-2" style="color:#6366f1;"></i>Variables &amp; Built-in Filters</h2>
+
+    <div class="code-snippet">
+{# Context variable from view #}
+Page rendered at: {% templatetag openblock %} now "D d M Y, H:i" {% templatetag closeblock %}
+
+{{ page_title }}               {# raw variable #}
+{{ page_title|upper }}         {# built-in: upper #}
+{{ page_title|lower }}         {# built-in: lower #}
+{{ page_title|length }}        {# built-in: length #}
+{{ greeting|default:"Hello!" }}{# built-in: default #}</div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="feature-row">
+          <div class="feature-label">{% templatetag openblock %} now "D d M Y, H:i" {% templatetag closeblock %}</div>
+          <div class="feature-value">{% now "D d M Y, H:i" %}</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-label">{{ page_title }}</div>
+          <div class="feature-value">{{ page_title }}</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-label">{{ page_title|upper }}</div>
+          <div class="feature-value">{{ page_title|upper }}</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="feature-row">
+          <div class="feature-label">{{ page_title|lower }}</div>
+          <div class="feature-value">{{ page_title|lower }}</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-label">{{ page_title|length }}</div>
+          <div class="feature-value">{{ page_title|length }} characters</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-label">{{ greeting|default:"Hello, World!" }}</div>
+          <div class="feature-value">{{ greeting|default:"Hello, World!" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 2 : Simple tags
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 2</p>
+    <h2 class="demo-heading"><i class="bi bi-code-slash me-2" style="color:#6366f1;"></i>Custom Simple Tags</h2>
+
+    <div class="code-snippet">
+{% templatetag openblock %} load inventory_tags {% templatetag closeblock %}
+
+{% templatetag openblock %} total_products {% templatetag closeblock %}          → live DB count
+{% templatetag openblock %} in_stock_count {% templatetag closeblock %}          → quantity > 0
+{% templatetag openblock %} out_of_stock_count {% templatetag closeblock %}      → quantity = 0
+{% templatetag openblock %} most_expensive_product as p {% templatetag closeblock %}  {{ p.product_name }}</div>
+
+    <div class="row g-3">
+      {% with top=most_expensive %}
+      <div class="col-md-3">
+        <div class="feature-row text-center">
+          <div class="feature-label mb-1">total_products</div>
+          <div style="color:#a78bfa;font-size:2rem;font-weight:700;">{% total_products %}</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="feature-row text-center">
+          <div class="feature-label mb-1">in_stock_count</div>
+          <div style="color:#22c55e;font-size:2rem;font-weight:700;">{% in_stock_count %}</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="feature-row text-center">
+          <div class="feature-label mb-1">out_of_stock_count</div>
+          <div style="color:#ef4444;font-size:2rem;font-weight:700;">{% out_of_stock_count %}</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="feature-row text-center">
+          <div class="feature-label mb-1">most_expensive_product</div>
+          {% most_expensive_product as top_product %}
+          <div style="color:#fbbf24;font-size:0.92rem;font-weight:600;">
+            {% if top_product %}{{ top_product.product_name }}{% else %}—{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 3 : Inclusion tags
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 3</p>
+    <h2 class="demo-heading"><i class="bi bi-puzzle me-2" style="color:#6366f1;"></i>Custom Inclusion Tags</h2>
+
+    <div class="code-snippet">
+{% templatetag openblock %} stock_summary_badge {% templatetag closeblock %}   → renders partials/_stock_summary_badge.html
+{% templatetag openblock %} low_stock_alert {% templatetag closeblock %}        → renders partials/_low_stock_alert.html (threshold=5)
+{% templatetag openblock %} low_stock_alert 20 {% templatetag closeblock %}     → threshold=20</div>
+
+    <div class="mb-3">
+      <div class="feature-label mb-2">{% templatetag openblock %} stock_summary_badge {% templatetag closeblock %}</div>
+      {% stock_summary_badge %}
+    </div>
+    <div class="mt-3">
+      <div class="feature-label mb-2">{% templatetag openblock %} low_stock_alert 20 {% templatetag closeblock %}</div>
+      {% low_stock_alert 20 %}
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 4 : Custom filters
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 4</p>
+    <h2 class="demo-heading"><i class="bi bi-funnel me-2" style="color:#6366f1;"></i>Custom Template Filters</h2>
+
+    <div class="code-snippet">
+{% verbatim %}{{ product.price | rupees }}         → ₹1,499.00
+{{ product.quantity | stock_status }} → "✓ In Stock" / "⚡ Low Stock" / "⚠ Out of Stock"
+{{ product.quantity | status_class }} → CSS class name for badge styling
+{{ product.category | category_icon }}→ Bootstrap Icon class
+{{ product.quantity | multiply:product.price }} → total stock value
+{{ product.supplier_email | truncate_email }} → short email for display{% endverbatim %}</div>
+
+    {% if products %}
+      {% for p in products|slice:":3" %}
+      <div class="feature-row mb-2">
+        <div class="row align-items-center g-2">
+          <div class="col-md-3">
+            <span style="color:#e2e8f0;font-weight:600;">
+              <i class="bi {{ p.category|category_icon }} me-1" style="color:#a78bfa;"></i>
+              {{ p.product_name }}
+            </span>
+          </div>
+          <div class="col-md-2">
+            <span class="{{ p.quantity|status_class }}">{{ p.quantity|stock_status }}</span>
+          </div>
+          <div class="col-md-2" style="color:#a78bfa;font-weight:600;">
+            {{ p.price|rupees }}
+          </div>
+          <div class="col-md-2" style="color:#94a3b8;font-size:0.82rem;">
+            Qty: {{ p.quantity }}
+          </div>
+          <div class="col-md-3" style="color:#64748b;font-size:0.8rem;font-family:monospace;">
+            {{ p.supplier_email|truncate_email }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:#64748b;">No products in database yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 5 : for-loop with forloop variables + cycle
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 5</p>
+    <h2 class="demo-heading"><i class="bi bi-arrow-repeat me-2" style="color:#6366f1;"></i>{% templatetag openblock %}for{% templatetag closeblock %} Loop with forloop Variables &amp; {% templatetag openblock %}cycle{% templatetag closeblock %}</h2>
+
+    <div class="code-snippet">
+{% templatetag openblock %} for product in products {% templatetag closeblock %}
+  {{ forloop.counter }}    → 1, 2, 3 …
+  {{ forloop.counter0 }}   → 0, 1, 2 …
+  {{ forloop.revcounter }} → n, n-1 … 1
+  {{ forloop.first }}      → True on first iteration
+  {{ forloop.last }}       → True on last iteration
+  {% templatetag openblock %} cycle "zebra-even" "zebra-odd" {% templatetag closeblock %}  → alternating CSS class
+{% templatetag openblock %} empty {% templatetag closeblock %}
+  Shown when queryset is empty
+{% templatetag openblock %} endfor {% templatetag closeblock %}</div>
+
+    <div class="table-responsive mt-3">
+      <table class="table table-borderless" style="color:#cbd5e1;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+            <th style="color:#6366f1;font-size:0.82rem;">#</th>
+            <th style="color:#6366f1;font-size:0.82rem;">counter</th>
+            <th style="color:#6366f1;font-size:0.82rem;">counter0</th>
+            <th style="color:#6366f1;font-size:0.82rem;">revcounter</th>
+            <th style="color:#6366f1;font-size:0.82rem;">first?</th>
+            <th style="color:#6366f1;font-size:0.82rem;">last?</th>
+            <th style="color:#6366f1;font-size:0.82rem;">Product</th>
+            <th style="color:#6366f1;font-size:0.82rem;">cycle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          {% with row_class=forloop.counter|divisibleby:2 %}
+          <tr class="{% cycle 'zebra-even' 'zebra-odd' %}" style="border-radius:8px;">
+            <td style="color:#64748b;font-size:0.8rem;font-family:monospace;">{{ forloop.counter }}</td>
+            <td style="color:#a78bfa;font-family:monospace;font-size:0.82rem;">{{ forloop.counter }}</td>
+            <td style="color:#818cf8;font-family:monospace;font-size:0.82rem;">{{ forloop.counter0 }}</td>
+            <td style="color:#6366f1;font-family:monospace;font-size:0.82rem;">{{ forloop.revcounter }}</td>
+            <td>
+              {% if forloop.first %}
+                <span style="color:#22c55e;font-size:0.78rem;">✓ Yes</span>
+              {% else %}
+                <span style="color:#475569;font-size:0.78rem;">No</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if forloop.last %}
+                <span style="color:#f59e0b;font-size:0.78rem;">✓ Yes</span>
+              {% else %}
+                <span style="color:#475569;font-size:0.78rem;">No</span>
+              {% endif %}
+            </td>
+            <td style="font-weight:500;">{{ p.product_name }}</td>
+            <td style="color:#64748b;font-size:0.78rem;font-family:monospace;">
+              {% cycle 'even' 'odd' %}
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr>
+            <td colspan="8" style="color:#64748b;text-align:center;padding:20px;">
+              <i class="bi bi-inbox me-2"></i>No products found in the database.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 6 : if / elif / else Conditionals
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 6</p>
+    <h2 class="demo-heading"><i class="bi bi-signpost-split me-2" style="color:#6366f1;"></i>{% templatetag openblock %}if / elif / else{% templatetag closeblock %} Conditionals</h2>
+
+    <div class="code-snippet">
+{% templatetag openblock %} if products.count == 0 {% templatetag closeblock %}     → empty state
+{% templatetag openblock %} elif products.count < 5 {% templatetag closeblock %}    → few products
+{% templatetag openblock %} elif products.count < 10 {% templatetag closeblock %}   → moderate
+{% templatetag openblock %} else {% templatetag closeblock %}                       → well stocked
+{% templatetag openblock %} endif {% templatetag closeblock %}
+
+Operators: ==, !=, <, >, <=, >=, in, not in, is, is not, and, or, not</div>
+
+    <div class="feature-row">
+      {% if product_count == 0 %}
+        <span style="color:#ef4444;"><i class="bi bi-exclamation-circle me-2"></i>⚠ Inventory is completely empty! Add products first.</span>
+      {% elif product_count < 3 %}
+        <span style="color:#f97316;"><i class="bi bi-exclamation-triangle me-2"></i>Only {{ product_count }} product{{ product_count|pluralize }} — very low inventory.</span>
+      {% elif product_count < 8 %}
+        <span style="color:#fbbf24;"><i class="bi bi-info-circle me-2"></i>{{ product_count }} products — moderate inventory size.</span>
+      {% else %}
+        <span style="color:#22c55e;"><i class="bi bi-check-circle me-2"></i>{{ product_count }} products — well-stocked inventory!</span>
+      {% endif %}
+    </div>
+
+    <div class="row g-2 mt-2">
+      {% for p in products %}
+      <div class="col-md-4">
+        <div class="feature-row" style="min-height:80px;">
+          <strong style="color:#e2e8f0;">{{ p.product_name }}</strong><br>
+          <small style="color:#64748b;">Qty: {{ p.quantity }}</small>
+          &nbsp;&nbsp;
+          {% if p.quantity == 0 %}
+            <span class="status-badge-outofstock">⚠ Out of Stock</span>
+          {% elif p.quantity <= 5 %}
+            <span class="status-badge-lowstock">⚡ Low Stock ({{ p.quantity }})</span>
+          {% else %}
+            <span class="status-badge-instock">✓ In Stock ({{ p.quantity }})</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 7 : with tag - local variable assignment
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 7</p>
+    <h2 class="demo-heading"><i class="bi bi-boxes me-2" style="color:#6366f1;"></i>{% templatetag openblock %}with{% templatetag closeblock %} — Local Variables &amp; Stock Value</h2>
+
+    <div class="code-snippet">
+{% templatetag openblock %} with total_value=product.quantity|multiply:product.price label="Stock Value" {% templatetag closeblock %}
+    {{ label }}: {{ total_value }}
+{% templatetag openblock %} endwith {% templatetag closeblock %}</div>
+
+    <div class="table-responsive">
+      <table class="table table-borderless" style="color:#cbd5e1;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+            <th style="color:#6366f1;font-size:0.82rem;">Product</th>
+            <th style="color:#6366f1;font-size:0.82rem;">Unit Price</th>
+            <th style="color:#6366f1;font-size:0.82rem;">Quantity</th>
+            <th style="color:#6366f1;font-size:0.82rem;">Total Stock Value  <code style="font-size:0.72rem;">| multiply</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          {% with stock_val=p.quantity|multiply:p.price %}
+          <tr>
+            <td style="font-weight:500;">{{ p.product_name }}</td>
+            <td style="color:#a78bfa;">{{ p.price|rupees }}</td>
+            <td>{{ p.quantity }}</td>
+            <td style="color:#22c55e;font-weight:600;">{{ stock_val|rupees }}</td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr style="border-top:1px solid rgba(99,102,241,0.35);">
+            <td colspan="3" style="color:#a78bfa;font-weight:700;text-align:right;">Total Inventory Value:</td>
+            <td style="color:#a78bfa;font-weight:700;">{{ total_value|rupees }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 8 : Template Inheritance explanation + URLs
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 8</p>
+    <h2 class="demo-heading"><i class="bi bi-diagram-3 me-2" style="color:#6366f1;"></i>Template Inheritance + {% templatetag openblock %}url{% templatetag closeblock %} Reverse Lookup</h2>
+
+    <div class="code-snippet">
+{# In base.html — define blocks #}
+{% templatetag openblock %} block content {% templatetag closeblock %}{% templatetag openblock %} endblock content {% templatetag closeblock %}
+
+{# In child template — fill blocks #}
+{% templatetag openblock %} extends "base.html" {% templatetag closeblock %}
+{% templatetag openblock %} block content {% templatetag closeblock %}
+    ... page-specific HTML ...
+{% templatetag openblock %} endblock content {% templatetag closeblock %}
+
+{# Reverse URL resolution — never hard-code paths! #}
+href="{% templatetag openblock %} url 'home' {% templatetag closeblock %}"
+href="{% templatetag openblock %} url 'product_list' {% templatetag closeblock %}"
+href="{% templatetag openblock %} url 'validation' {% templatetag closeblock %}"
+href="{% templatetag openblock %} url 'dynamic_demo' {% templatetag closeblock %}"</div>
+
+    <div class="row g-2">
+      <div class="col-md-6">
+        <div class="feature-row">
+          <p class="feature-label mb-2">This page uses {% templatetag openblock %} extends "base.html" {% templatetag closeblock %}</p>
+          <ul style="color:#94a3b8;font-size:0.85rem;margin:0;padding-left:20px;">
+            <li>Navbar rendered from <strong style="color:#a78bfa;">base.html</strong></li>
+            <li>Footer rendered from <strong style="color:#a78bfa;">base.html</strong></li>
+            <li>Live counts in footer use <code>{% templatetag openblock %} total_products {% templatetag closeblock %}</code></li>
+            <li>This block fills <code>{% templatetag openblock %} block content {% templatetag closeblock %}</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="feature-row">
+          <p class="feature-label mb-2">Named URL resolution — all links use {% templatetag openblock %} url {% templatetag closeblock %}</p>
+          <div class="d-flex flex-column gap-2">
+            <a href="{% url 'home' %}" style="color:#6366f1;font-size:0.85rem;font-family:monospace;">{% url 'home' %}</a>
+            <a href="{% url 'product_list' %}" style="color:#6366f1;font-size:0.85rem;font-family:monospace;">{% url 'product_list' %}</a>
+            <a href="{% url 'validation' %}" style="color:#6366f1;font-size:0.85rem;font-family:monospace;">{% url 'validation' %}</a>
+            <a href="{% url 'dynamic_demo' %}" style="color:#6366f1;font-size:0.85rem;font-family:monospace;">{% url 'dynamic_demo' %}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 9 : Context from view (all context vars)
+       ═══════════════════════════════════════════════════════ -->
+  <div class="demo-card">
+    <p class="demo-section-title">Feature 9</p>
+    <h2 class="demo-heading"><i class="bi bi-database me-2" style="color:#6366f1;"></i>Context Variables Passed from View</h2>
+
+    <div class="code-snippet">
+# views.py  — dynamic_demo() view
+def dynamic_demo(request):
+    from decimal import Decimal
+    products = Product.objects.all()
+    total_val = sum(p.price * p.quantity for p in products)
+    context = {
+        'products':      products,           # QuerySet — iterable in template
+        'product_count': products.count(),   # int
+        'total_value':   total_val,          # Decimal
+        'page_title':    'StockEase Demo',   # str
+        'greeting':      None,               # None → default filter shows fallback
+        'most_expensive':products.order_by('-price').first(),  # single object
+        'categories':    Product.CATEGORY_CHOICES,             # list of tuples
+    }
+    return render(request, 'dynamic_demo.html', context)</div>
+
+    <div class="row g-2 mt-2">
+      <div class="col-md-4">
+        <div class="feature-row">
+          <div class="feature-label">products (QuerySet)</div>
+          <div class="feature-value">{{ products.count }} product(s)</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-row">
+          <div class="feature-label">page_title</div>
+          <div class="feature-value">{{ page_title }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-row">
+          <div class="feature-label">total_value (Decimal)</div>
+          <div class="feature-value">{{ total_value|rupees }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category choices from model — iterating a list of tuples -->
+    <div class="mt-3">
+      <div class="feature-label mb-2">categories — iterating list-of-tuples from CATEGORY_CHOICES</div>
+      <div class="d-flex gap-2 flex-wrap">
+        {% for key, label in categories %}
+        <div style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);border-radius:8px;padding:8px 14px;">
+          <i class="bi {{ key|category_icon }} me-1" style="color:#a78bfa;"></i>
+          <span style="color:#e2e8f0;font-size:0.85rem;">{{ label }}</span>
+          <span style="color:#475569;font-size:0.75rem;font-family:monospace;margin-left:6px;">({{ key }})</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick links -->
+  <div class="d-flex gap-3 flex-wrap mb-5">
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-house me-1"></i>Home
+    </a>
+    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-grid me-1"></i>Products
+    </a>
+    <a href="{% url 'validation' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-shield-check me-1"></i>Validation
+    </a>
+    <a href="/admin/" class="btn btn-sm" style="background:rgba(99,102,241,0.2);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);">
+      <i class="bi bi-gear me-1"></i>Admin Panel
+    </a>
+  </div>
+
+</div>
+{% endblock content %}
