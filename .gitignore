@@ -1,0 +1,21 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.env
+
+# Django static and logs
+staticfiles/
+*.log
+
+# Database
+db.sqlite3
+
+# Test artifacts and temporary outputs
+test_*.pdf
+test_*.png
+.DS_Store
