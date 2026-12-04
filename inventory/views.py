@@ -351,6 +351,8 @@ def profile_view(request):
     if not user.is_authenticated:
         if request.GET.get('preview') == '1' or request.GET.get('demo') == '1':
             user = User.objects.filter(is_superuser=False).first() or User.objects.first()
+            if not user:
+                return redirect('login')
         else:
             return redirect(f"/login/?next={request.path}")
 
