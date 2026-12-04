@@ -1,12 +1,19 @@
 from decimal import Decimal
+from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from inventory.models import Product
 
 
 class Command(BaseCommand):
-    help = "Seed initial demo inventory products if the database is empty."
+    help = "Seed initial demo inventory products and admin account if missing."
 
     def handle(self, *args, **options):
+        if not User.objects.filter(username="admin").exists():
+            User.objects.create_superuser("admin", "admin@stockease.com", "admin123")
+            self.stdout.write(self.style.SUCCESS("Created default admin superuser (admin / admin123)."))
+        else:
+            self.stdout.write("Admin user already exists; skipping superuser seed.")
+
         if Product.objects.exists():
             self.stdout.write("Products already exist; skipping demo seed.")
             return
